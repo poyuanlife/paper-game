@@ -47,12 +47,23 @@ async function summary(url, env) {
   return Response.json({ days, since, games: GAMES, rows: agg.results, daily: daily.results }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
+// 比對密碼：先各自雜湊再比，避免從回應時間猜出密碼
+async function same(a, b) {
+  const h = async s => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
+  const [x, y] = await Promise.all([h(a), h(b)]); let d = 0; for (let i = 0; i < x.length; i++) d |= x[i] ^ y[i]; return d === 0;
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req.headers.get('Origin') || '') });
     if (url.pathname === '/e' && req.method === 'POST') return collect(req, env);
-    if (url.pathname === '/api') return summary(url, env);
+    if (url.pathname === '/api') {
+      // 統計數字要密碼才能看（密碼存在 Cloudflare 的 secret READ_KEY，不在程式碼裡）
+      if (!env.READ_KEY) return new Response('READ_KEY not set', { status: 503 });
+      if (!(await same(req.headers.get('X-Key') || '', env.READ_KEY))) { await new Promise(r => setTimeout(r, 800)); return new Response('Unauthorized', { status: 401 }); }
+      return summary(url, env);
+    }
     if (url.pathname === '/') return new Response(DASH, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
     return new Response('Not found', { status: 404 });
   },

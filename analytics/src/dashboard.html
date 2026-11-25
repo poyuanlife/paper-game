@@ -25,6 +25,12 @@ tr.few td{opacity:.5}code{color:var(--mut);font-size:12px}
 </style></head><body><main>
 <div class="top"><div><h1>紙片人遊玩統計</h1><div class="mut" id="sub">讀取中…</div></div>
 <div class="seg" id="seg"><button data-d="1">今天</button><button data-d="7">7 天</button><button data-d="30" class="on">30 天</button><button data-d="0">全部</button></div></div>
+<form id="login" hidden style="margin:40px auto;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px">
+<label for="pw"><b>請輸入密碼</b></label><input id="pw" type="password" autocomplete="current-password" style="display:block;width:100%;box-sizing:border-box;margin:10px 0;padding:8px 10px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)">
+<label class="mut"><input type="checkbox" id="remember" checked> 在這台電腦記住密碼</label>
+<button style="display:block;margin-top:12px;padding:8px 18px;font:inherit;border:0;border-radius:8px;background:var(--bar);color:#fff;cursor:pointer">查看統計</button>
+<p id="pwErr" class="err" hidden>密碼不對，請再試一次。</p></form>
+<div id="content">
 <div class="cards" id="cards"></div>
 <h2>每天開始的局數</h2><div class="chart" id="chart"></div>
 <h2>各遊戲</h2>
@@ -33,6 +39,7 @@ tr.few td{opacity:.5}code{color:var(--mut);font-size:12px}
 <div class="wrap"><table id="tb"></table></div>
 <h2>程式錯誤</h2><div class="wrap"><table id="errs"></table></div>
 <div class="two"><div><h2>語言</h2><table id="langs"></table></div><div><h2>裝置</h2><table id="devs"></table></div></div>
+</div>
 <p class="mut" style="margin-top:32px">資料只有「某天、某款遊戲、某件事發生幾次」，沒有任何個人或裝置識別資料。只收網頁版，App 版不收。</p>
 </main>
 <script>
@@ -48,7 +55,11 @@ const secLabel = k => k == null ? '—' : k.startsWith('<') ? `${k.slice(1)} 秒
 
 async function load(days) {
   document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', +b.dataset.d === days));
-  const D = await (await fetch('/api?days=' + days)).json();
+  const res = await fetch('/api?days=' + days, { headers: { 'X-Key': key } });
+  if (res.status === 401) { showLogin(!!key); return; }
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  $('login').hidden = true; $('content').hidden = false; $('seg').hidden = false;
+  const D = await res.json();
   const per = {}, app = {}, errs = [];
   for (const { g, k, n } of D.rows) {
     if (g === '_app') { app[k] = (app[k] || 0) + n; continue; }
@@ -108,6 +119,19 @@ function sortable(t) {
     rs.forEach(r => tb.appendChild(r));
   });
 }
+// 密碼：記住的話存在這台電腦（localStorage），不記住就只存在這個分頁
+const KK = 'paper-stats-key'; let key = '';
+try { key = localStorage.getItem(KK) || sessionStorage.getItem(KK) || ''; } catch (e) {}
+function showLogin(wrong) {
+  try { localStorage.removeItem(KK); sessionStorage.removeItem(KK); } catch (e) {}
+  key = ''; $('content').hidden = true; $('seg').hidden = true; $('login').hidden = false; $('pwErr').hidden = !wrong;
+  $('sub').textContent = '要密碼才能看'; $('pw').focus();
+}
+$('login').onsubmit = e => {
+  e.preventDefault(); key = $('pw').value;
+  try { ($('remember').checked ? localStorage : sessionStorage).setItem(KK, key); } catch (e) {}
+  load(30).catch(err => { $('sub').textContent = '讀取失敗：' + err.message; });
+};
 document.querySelectorAll('#seg button').forEach(b => b.onclick = () => load(+b.dataset.d));
-load(30).catch(e => { $('sub').textContent = '讀取失敗：' + e.message; });
+if (!key) showLogin(false); else load(30).catch(e => { $('sub').textContent = '讀取失敗：' + e.message; });
 </script></body></html>
