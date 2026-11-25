@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>紙片人遊玩統計</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#fffdf5;--fg:#3a2c1c;--mut:#8a7a66;--line:#eadfc8;--card:#fff;--hi:#fff2d9;--bar:#ff9a3d;--warn:#8a4b00;--warnbg:#ffe9c7;--bad:#c0392b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1a16;--fg:#efe6d8;--mut:#a89a86;--line:#3a332a;--card:#26221d;--hi:#3a2f1c;--bar:#e08a3a;--warn:#ffd9a0;--warnbg:#4a3518;--bad:#ff8a7a}}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,"Noto Sans TC",sans-serif}
+main{max-width:1240px;margin:0 auto;padding:24px 16px}h1{margin:0}h2{margin:32px 0 8px;font-size:20px}.mut{color:var(--mut)}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.seg button{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:6px 14px;font:inherit;cursor:pointer}
+.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}.seg button.on{background:var(--bar);color:#fff;border-color:var(--bar)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}.card b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+.chart{display:flex;align-items:flex-end;gap:2px;height:120px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+.chart div{flex:1;max-width:40px;background:var(--bar);border-radius:3px 3px 0 0;min-height:1px}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;background:var(--card);font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}td.n{text-align:right;font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--hi);cursor:pointer;white-space:nowrap}
+tr.few td{opacity:.5}code{color:var(--mut);font-size:12px}
+.f{display:inline-block;font-size:12px;background:var(--warnbg);color:var(--warn);border-radius:6px;padding:1px 6px;margin:1px 2px 1px 0}
+.t{font-size:11px;border-radius:6px;padding:1px 6px;margin-left:4px;background:#ffe3ec;color:#a3264d}
+.err{color:var(--bad);word-break:break-all}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+</style></head><body><main>
+<div class="top"><div><h1>紙片人遊玩統計</h1><div class="mut" id="sub">讀取中…</div></div>
+<div class="seg" id="seg"><button data-d="1">今天</button><button data-d="7">7 天</button><button data-d="30" class="on">30 天</button><button data-d="0">全部</button></div></div>
+<div class="cards" id="cards"></div>
+<h2>每天開始的局數</h2><div class="chart" id="chart"></div>
+<h2>各遊戲</h2>
+<p class="mut">局數少於 10 的遊戲會變淡（資料太少，參考就好）。點標題可以排序。<br>
+「結束時間」是玩到輸或時間到的那幾局，花了多久（中位數落在哪一段）。「卡頓」是遊玩時每秒不到 25 格的局數比例。</p>
+<div class="wrap"><table id="tb"></table></div>
+<h2>程式錯誤</h2><div class="wrap"><table id="errs"></table></div>
+<div class="two"><div><h2>語言</h2><table id="langs"></table></div><div><h2>裝置</h2><table id="devs"></table></div></div>
+<p class="mut" style="margin-top:32px">資料只有「某天、某款遊戲、某件事發生幾次」，沒有任何個人或裝置識別資料。只收網頁版，App 版不收。</p>
+</main>
+<script>
+const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const pct = (a, b) => b ? Math.round(a / b * 100) : null, fmtP = v => v == null ? '—' : v + '%';
+// 從分段計數找中位數落在哪一段，例如 {"<10":3,"<30":5} → "<30"
+const ORDER = l => l.startsWith('<') ? +l.slice(1) : l.endsWith('+') ? +l.slice(0, -1) + 0.5 : +l;
+function medBucket(b) {
+  const ks = Object.keys(b).sort((x, y) => ORDER(x) - ORDER(y)), tot = ks.reduce((s, k) => s + b[k], 0); if (!tot) return null;
+  let acc = 0; for (const k of ks) { acc += b[k]; if (acc * 2 >= tot) return k; }
+}
+const secLabel = k => k == null ? '—' : k.startsWith('<') ? `${k.slice(1)} 秒內` : `${k.replace('+', '')} 秒以上`;
+
+async function load(days) {
+  document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', +b.dataset.d === days));
+  const D = await (await fetch('/api?days=' + days)).json();
+  const per = {}, app = {}, errs = [];
+  for (const { g, k, n } of D.rows) {
+    if (g === '_app') { app[k] = (app[k] || 0) + n; continue; }
+    const r = per[g] ||= { start: 0, over: 0, quit: 0, again: 0, best: 0, first: 0, sec: 0, ot: {}, qt: {}, sc: {}, fps: {}, err: 0 };
+    const [a, b] = [k.slice(0, k.indexOf(':') < 0 ? k.length : k.indexOf(':')), k.includes(':') ? k.slice(k.indexOf(':') + 1) : null];
+    if (b == null) r[a] = (r[a] || 0) + n;
+    else if (a === 'err') { r.err += n; errs.push({ g, m: b, n }); }
+    else if (r[a]) r[a][b] = (r[a][b] || 0) + n;
+  }
+  for (const k in app) if (k.startsWith('err:')) errs.push({ g: '_app', m: k.slice(4), n: app[k] });
+  const all = Object.values(per), sum = f => all.reduce((s, r) => s + f(r), 0);
+  const starts = sum(r => r.start), secs = sum(r => r.sec), fpsLow = sum(r => (r.fps['<15'] || 0) + (r.fps['<25'] || 0)), fpsAll = sum(r => Object.values(r.fps).reduce((a, b) => a + b, 0));
+  $('sub').textContent = days ? `從 ${D.since} 起（UTC）` : '全部資料';
+  $('cards').innerHTML = [
+    ['開啟次數', app.open || 0], ['開始的局數', starts], ['總遊玩時間', (secs / 3600).toFixed(1) + ' 小時'],
+    ['每局平均', starts ? Math.round(secs / starts) + ' 秒' : '—'], ['玩過的遊戲', all.filter(r => r.start).length + ' 款'],
+    ['卡頓的局數', fmtP(pct(fpsLow, fpsAll))], ['自動切到省電畫質', app.lowgfx || 0], ['程式錯誤', errs.reduce((s, e) => s + e.n, 0)],
+  ].map(([a, b]) => `<div class="card"><span class="mut">${a}</span><b>${b}</b></div>`).join('');
+  const mx = Math.max(1, ...D.daily.map(d => d.n));
+  $('chart').innerHTML = D.daily.length ? D.daily.map(d => `<div title="${d.day}：${d.n} 局" style="height:${d.n / mx * 100}%"></div>`).join('') : '<span class="mut">還沒有資料</span>';
+
+  const rows = Object.entries(D.games).map(([id, G]) => {
+    const r = per[id] || { start: 0, over: 0, quit: 0, again: 0, best: 0, first: 0, sec: 0, ot: {}, qt: {}, sc: {}, fps: {}, err: 0 };
+    const fpsN = Object.values(r.fps).reduce((a, b) => a + b, 0), lag = pct((r.fps['<15'] || 0) + (r.fps['<25'] || 0), fpsN);
+    const otMed = medBucket(r.ot), quitP = pct(r.quit, r.start), overP = pct(r.over, r.start), againP = pct(r.again, r.over);
+    const flags = [];
+    if (r.start >= 10) {
+      if (otMed && ORDER(otMed) <= 10) flags.push('很快就輸');
+      if (quitP >= 60 && r.over) flags.push('很多人中途離開');
+      if (againP != null && r.over >= 10 && againP >= 50) flags.push('很多人再玩一次');
+      if (lag >= 30) flags.push('卡頓');
+    }
+    if (r.err) flags.push('有錯誤');
+    return { id, G, r, otMed, quitP, overP, againP, lag, flags, avg: r.start ? Math.round(r.sec / r.start) : null };
+  }).sort((a, b) => b.r.start - a.r.start);
+  const cell = (v, txt = v) => `<td class="n" data-v="${v ?? -1}">${txt ?? '—'}</td>`;
+  $('tb').innerHTML = `<thead><tr><th>遊戲</th><th>局數</th><th>新玩家</th><th>玩到結束</th><th>中途離開</th><th>結束後再玩</th><th>每局平均</th><th>結束時間</th><th>分數（中位數）</th><th>卡頓</th><th>錯誤</th><th>注意</th></tr></thead><tbody>` +
+    rows.map(x => `<tr class="${x.r.start < 10 ? 'few' : ''}"><td>${esc(x.G.icon)} ${esc(x.G.name)} <code>${x.id}</code>${x.G.kid ? '<span class="t">寶寶</span>' : ''}</td>` +
+      cell(x.r.start) + cell(x.r.first) + cell(x.overP, fmtP(x.overP)) + cell(x.quitP, fmtP(x.quitP)) + cell(x.againP, fmtP(x.againP)) +
+      cell(x.avg, x.avg == null ? '—' : x.avg + ' 秒') + cell(x.otMed ? ORDER(x.otMed) : null, secLabel(x.otMed)) +
+      cell(medBucket(x.r.sc) ? ORDER(medBucket(x.r.sc)) : null, medBucket(x.r.sc) ? medBucket(x.r.sc).replace('<', '不到 ').replace(/(\d+)\+/, '$1 以上') : '—') +
+      cell(x.lag, fmtP(x.lag)) + cell(x.r.err) + `<td>${x.flags.map(f => `<span class="f">${f}</span>`).join('')}</td></tr>`).join('') + '</tbody>';
+  sortable($('tb'));
+  const name = g => g === '_app' ? '（App 本身）' : D.games[g] ? D.games[g].name : g;
+  errs.sort((a, b) => b.n - a.n);
+  $('errs').innerHTML = errs.length ? `<thead><tr><th>次數</th><th>遊戲</th><th>錯誤訊息</th></tr></thead><tbody>${errs.slice(0, 100).map(e => `<tr><td class="n">${e.n}</td><td>${esc(name(e.g))}</td><td class="err">${esc(e.m)}</td></tr>`).join('')}</tbody>` : '<tr><td>沒有錯誤 ✔</td></tr>';
+  const list = (pre, label) => { const ks = Object.keys(app).filter(k => k.startsWith(pre)).sort((a, b) => app[b] - app[a]); return ks.length ? ks.map(k => `<tr><td>${esc(label(k.slice(pre.length)))}</td><td class="n">${app[k]}</td></tr>`).join('') : '<tr><td class="mut">還沒有資料</td></tr>'; };
+  const LANG = { zh: '繁體中文', en: 'English', ja: '日本語', vi: 'Tiếng Việt', id: 'Bahasa Indonesia', ms: 'Bahasa Melayu' };
+  const DEV = { phone: '手機', tablet: '平板', desktop: '電腦', pwa: '（其中）加到主畫面' };
+  $('langs').innerHTML = list('lang:', k => LANG[k] || k); $('devs').innerHTML = list('dev:', k => DEV[k] || k);
+}
+function sortable(t) {
+  t.querySelectorAll('th').forEach((th, i) => th.onclick = () => {
+    const tb = t.tBodies[0], rs = [...tb.rows], asc = th.dataset.asc !== '1'; th.dataset.asc = asc ? '1' : '0';
+    const v = r => { const c = r.cells[i]; return c.dataset.v != null ? +c.dataset.v : c.textContent; };
+    rs.sort((a, b) => { const x = v(a), y = v(b); return (typeof x === 'number' ? x - y : String(x).localeCompare(y, 'zh-Hant')) * (asc ? 1 : -1); });
+    rs.forEach(r => tb.appendChild(r));
+  });
+}
+document.querySelectorAll('#seg button').forEach(b => b.onclick = () => load(+b.dataset.d));
+load(30).catch(e => { $('sub').textContent = '讀取失敗：' + e.message; });
+</script></body></html>

@@ -9,7 +9,7 @@ registerGame({
   start() {
     this.t = 0; this.score = 0; this.over = false; this.overText = '撞到了！'; this.cheer = 0;
     this.layout(true); const cx = Math.floor(this.cols / 2), cy = Math.floor(this.rows / 2);
-    this.body = [{ x: cx, y: cy }, { x: cx - 1, y: cy }, { x: cx - 2, y: cy }]; this.dir = { x: 1, y: 0 }; this.queue = []; this.acc = 0; this.ate = 0; this.dead = 0;
+    this.body = [{ x: cx, y: cy }, { x: cx - 1, y: cy }, { x: cx - 2, y: cy }]; this.dir = { x: 1, y: 0 }; this.queue = []; this.acc = 0; this.ate = 0; this.dead = 0; this.go = false; this.goT = 0;   // go：玩家滑第一下才開始走
     this.food = null; this.place(); this.sw = null; this.headImg = null;
   },
   layout(force) {
@@ -22,7 +22,7 @@ registerGame({
     let p; do p = { x: Math.floor(Math.random() * this.cols), y: Math.floor(Math.random() * this.rows) }; while (this.body.some(b => b.x === p.x && b.y === p.y));
     this.food = { ...p, e: Math.random() < 0.12 ? '⭐' : pick(this.FRUITS), pop: 1 };
   },
-  turn(dx, dy) { const last = this.queue.length ? this.queue[this.queue.length - 1] : this.dir; if (last.x === -dx && last.y === -dy || (last.x === dx && last.y === dy)) return; if (this.queue.length < 3) this.queue.push({ x: dx, y: dy }); },
+  turn(dx, dy) { this.go = true; const last = this.queue.length ? this.queue[this.queue.length - 1] : this.dir; if (last.x === -dx && last.y === -dy || (last.x === dx && last.y === dy)) return; if (this.queue.length < 3) this.queue.push({ x: dx, y: dy }); },
   key(k) { const m = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0] }[k]; if (m) this.turn(m[0], m[1]); },
   tap(x, y) { this.sw = { x, y }; },
   get speed() { return Math.min(14, 6 + this.ate * 0.3); },
@@ -33,7 +33,8 @@ registerGame({
     if (!Input.down) this.sw = null;
     if (this.food) this.food.pop = Math.max(0, this.food.pop - dt * 3);
     if (this.dead) { this.dead -= dt; if (this.dead <= 0) this.over = true; return; }
-    this.acc += dt * this.speed;
+    if (!this.go) return;
+    this.goT += dt; this.acc += dt * this.speed;
     while (this.acc >= 1) {
       this.acc -= 1;
       if (this.queue.length) this.dir = this.queue.shift();
@@ -67,7 +68,7 @@ registerGame({
     Paper.circle(c, hx, hy, cs * 0.62, '#45ad4a', { border: 3 });
     Kid.head(c, hx, hy, cs * 0.58, { sx: this.dir.x < 0 ? -1 : 1 }, cs * 0.6);
     if (this.dead) { c.fillStyle = `rgba(255,255,255,${0.3 * this.dead})`; c.fillRect(0, 0, V.W, V.H); }
-    if (this.t < 3) Kid.text(c, Kid.portrait() ? '👆 上下左右滑動轉彎' : '方向鍵 / 滑動轉彎', V.W / 2, this.oy - 30 + (Kid.portrait() ? 0 : 0), 26, '#3d6b2a');
+    if (!this.go || this.goT < 2) Kid.text(c, Kid.portrait() ? '👆 上下左右滑動轉彎' : '方向鍵 / 滑動轉彎', V.W / 2, this.oy - 30 + (Kid.portrait() ? 0 : 0), 26, '#3d6b2a');
   },
   hud() { return { L: `<b>${this.score}</b> 分`, R: `🐍 長度 ${this.body.length}` }; },
 });

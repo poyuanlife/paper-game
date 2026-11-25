@@ -171,7 +171,7 @@ function registerGame(g) { GAMES.push(g); }
 
 // ---- 畫面切換、遊戲狀態 ----
 const App = {
-  state: 'home', game: null, pup: null, t: 0, stateT: 0, resultNew: false,
+  state: 'home', game: null, pup: null, t: 0, stateT: 0, resultNew: false, cd: 0,   // cd：開始前倒數剩幾秒（倒數時遊戲不動）
   screens: ['scrHome', 'scrSelect', 'scrMaker', 'scrCam', 'scrReady', 'scrPause', 'scrResult'],
   show(id) {
     for (const s of this.screens) $(s).classList.toggle('hidden', s !== id);
@@ -179,6 +179,7 @@ const App = {
   },
   go(state) {
     const prev = this.state, g = this.game;
+    if (Stats.active && (state === 'select' || state === 'home')) Stats.end('quit');   // 統計：中途離開
     this.state = state; this.stateT = 0;
     setTimeout(() => typeof Bgm !== 'undefined' && Bgm.update(), 0);   // 背景音樂跟著畫面切換
     // 讓遊戲知道開始 / 離開遊玩（例如節奏遊戲要停音樂）
@@ -192,27 +193,35 @@ const App = {
   },
   startGame(g) {
     if (this.game && this.game.onLeave && this.state === 'play') this.game.onLeave('restart');
+    Stats.end('quit');   // 重新開始：上一局算中途離開（已經結束的不會重複算）
     if (g.tilt) Tilt.request();   // iPhone 要在點擊時問陀螺儀權限
-    this.game = g; FX.clear(); g.start();
+    this.game = g; this.cd = 0; FX.clear(); g.start();
     $('rdName').textContent = g.name; $('rdHow').textContent = g.howto; $('rdIcon').textContent = g.icon;
     const b = Store.best(g.id); $('rdBest').textContent = b ? `最高分：${b}` : '';
     this.go('ready'); this.updateHud();
   },
   tap(x, y) {
-    if (this.state === 'ready') { this.go('play'); if (this.game.tapOnStart) this.game.tap(x, y); return; }
+    if (this.state === 'ready') {
+      // 寶寶遊戲直接開始；其他遊戲先倒數 3 秒，讓玩家看清楚畫面、準備好手指
+      const g = this.game; this.go('play'); Stats.begin(g);
+      if (!g.kid && !g.noCountdown) { this.cd = 3; Sfx.play('tick'); } else if (g.tapOnStart) g.tap(x, y);
+      return;
+    }
+    if (this.state === 'play' && this.cd > 0) return;
     if (this.state === 'play' && this.game.tap) this.game.tap(x, y);
   },
   key(k) {
     if (k === 'escape' || k === 'p') { if (this.state === 'play') this.pause(); else if (this.state === 'pause') this.resume(); return; }
     if (this.state === 'ready' && (k === 'space' || k === 'enter' || k === 'arrowup' || k === 'w')) { this.tap(V.W / 2, V.H / 2); return; }
-    if (this.state === 'result' && (k === 'enter' || k === 'space') && this.stateT > 0.8) { this.startGame(this.game); return; }
-    if (this.state === 'play' && this.game.key) this.game.key(k);
+    if (this.state === 'result' && (k === 'enter' || k === 'space') && this.stateT > 0.8) { Stats.add(this.game.id, 'again'); this.startGame(this.game); return; }
+    if (this.state === 'play' && this.cd <= 0 && this.game.key) this.game.key(k);
   },
   pause() { if (this.state !== 'play') return; this.go('pause'); },
   resume() { if (this.state === 'pause') this.go('play'); },
   finish() {
     const g = this.game, s = Math.floor(g.score || 0);
     this.resultNew = Store.setBest(g.id, s);
+    Stats.end('over', s, this.resultNew);
     $('rsScore').textContent = s; $('rsBest').textContent = Store.best(g.id);
     $('rsNew').classList.toggle('hidden', !this.resultNew); $('rsTitle').textContent = g.overText || '結束！';
     Sfx.play(this.resultNew ? 'win' : 'over');
@@ -269,7 +278,7 @@ const LowGfx = (() => {
     sample(now, ok) {   // ok：現在的畫面適合量（遊戲中、不是剛切換）
       if (on || !ok) { n = 0; return; }
       if (!n) t0 = now;
-      if (++n >= 90) { const fps = (n - 1) * 1000 / (now - t0); n = 0; if (fps < 40) { console.warn(`Only ${fps.toFixed(0)} FPS, switching to low-graphics mode`); set(true); } }
+      if (++n >= 90) { const fps = (n - 1) * 1000 / (now - t0); n = 0; if (fps < 40) { console.warn(`Only ${fps.toFixed(0)} FPS, switching to low-graphics mode`); set(true); Stats.add('_app', 'lowgfx'); } }
     },
   };
 })();
@@ -277,20 +286,27 @@ function frame(now) {
   requestAnimationFrame(frame);
   if (now - lastT > 250) LowGfx.sample(now, false);   // 切到背景回來、或卡住很久的那一下不算
   else LowGfx.sample(now, (App.state === 'play' || App.state === 'home') && App.stateT > 1 && !document.hidden);
-  const dt = Math.min(1 / 30, (now - lastT) / 1000); lastT = now;
+  const realDt = (now - lastT) / 1000, dt = Math.min(1 / 30, realDt); lastT = now;
   App.t += dt; App.stateT += dt;
-  try { step(dt); } catch (e) { console.error(e); }
+  try { step(dt); } catch (e) { console.error(e); Stats.err(e); }
+  Stats.tick(dt, realDt, App.state === 'play' && App.cd <= 0 && !document.hidden);
 }
 function step(dt) {
   const st = App.state, g = App.game;
-  if (st === 'play' && g) { if (g.tilt) Tilt.update(dt); g.update(dt); App.updateHud(); if (g.over) App.finish(); }
+  const counting = st === 'play' && App.cd > 0;
+  if (counting) {
+    const before = Math.ceil(App.cd); App.cd -= dt;
+    if (App.cd <= 0) { App.cd = 0; Sfx.play('ding'); FX.text(V.W / 2, V.H * 0.42, '開始！', '#ff7a00', 64); }
+    else if (Math.ceil(App.cd) < before) Sfx.play('tick');
+    if (g.tilt) Tilt.reset();   // 倒數時一直用現在的角度當作平的
+  } else if (st === 'play' && g) { if (g.tilt) Tilt.update(dt); g.update(dt); App.updateHud(); if (g.over) App.finish(); }
   if (st === 'play' || st === 'result' || st === 'home' || st === 'select' || st === 'maker') FX.update(dt);
   V.shake = Math.max(0, V.shake - dt * 30);
 
   ctx.setTransform(V.k * V.dpr, 0, 0, V.k * V.dpr, 0, 0);
   if (V.shake > 0) ctx.translate(rand(-V.shake, V.shake), rand(-V.shake, V.shake));
   if ((st === 'play' || st === 'ready' || st === 'pause' || st === 'result') && g) {
-    g.draw(ctx, st === 'play' ? dt : 0);
+    g.draw(ctx, st === 'play' && !counting ? dt : 0);
     if (st === 'result') {
       ctx.fillStyle = 'rgba(255,250,235,0.55)'; ctx.fillRect(-20, -20, V.W + 40, V.H + 40);
       const wide = V.W > 900, h = wide ? Math.min(380, V.H * 0.55) : Math.min(300, V.H * 0.4);
@@ -307,8 +323,34 @@ function step(dt) {
     }
   }
   FX.draw(ctx);
+  if (counting) drawCountdown(ctx, g);
   Paper.texture(ctx);
   if (st === 'maker') Maker.drawPreview(App.t);
+}
+
+// 開始前倒數：大大的 3、2、1，下面一張紙條寫操作提示（說明的第一句）
+function drawCountdown(c, g) {
+  const n = Math.ceil(App.cd), f = App.cd - Math.floor(App.cd), s = 1 + Math.max(0, f - 0.7) * 1.6;
+  c.fillStyle = 'rgba(255,250,235,0.35)'; c.fillRect(-20, -20, V.W + 40, V.H + 40);
+  c.save(); c.translate(V.W / 2, V.H * 0.4); c.scale(s, s);
+  c.font = '900 120px "Noto Sans TC", system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.lineJoin = 'round'; c.lineWidth = 14; c.strokeStyle = Paper.PAPER; c.strokeText(String(n), 0, 0); c.fillStyle = '#ff7a00'; c.fillText(String(n), 0, 0);
+  c.restore();
+  const how = tr(g.howto || ''), first = (how.match(/^.*?(?:[。！？!?]|\.(?=\s)|$)/) || [''])[0].replace(/[。.]$/, '').trim();   // 第一句
+  if (!first) return;
+  c.font = '800 20px "Noto Sans TC", system-ui, sans-serif';
+  const maxW = Math.min(V.W - 60, 520), lines = wrapText(c, first, maxW), lh = 28, h = lines.length * lh + 28, w = Math.min(maxW, Math.max(...lines.map(l => c.measureText(l).width))) + 40;
+  const y = Math.max(V.H * 0.4 + 100, V.H * 0.6);
+  Paper.rect(c, V.W / 2 - w / 2, y, w, h, '#fffaf0', 14, { border: 4 });
+  c.fillStyle = '#5a4630'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  lines.forEach((l, i) => c.fillText(l, V.W / 2, y + 14 + lh * (i + 0.5)));
+}
+// 換行：有空白的語言照單字切，中文、日文一個字一個字切
+function wrapText(c, s, maxW) {
+  const parts = /\s/.test(s) ? s.split(/(\s+)/) : [...s], lines = []; let cur = '';
+  for (const p of parts) { const t = cur + p; if (cur && c.measureText(t).width > maxW) { lines.push(cur.trim()); cur = p.trimStart(); } else cur = t; }
+  if (cur.trim()) lines.push(cur.trim());
+  return lines.slice(0, 4);
 }
 
 // ---- 按鈕 ----
@@ -319,7 +361,7 @@ $('bPause').onclick = () => { if (performance.now() - lastCanvasTap < 350) retur
 $('psResume').onclick = () => { Sfx.play('click'); App.resume(); };
 $('psRestart').onclick = () => { Sfx.play('click'); App.startGame(App.game); };
 $('psQuit').onclick = () => { Sfx.play('click'); App.go('select'); };
-$('rsAgain').onclick = () => { Sfx.play('click'); App.startGame(App.game); };
+$('rsAgain').onclick = () => { Sfx.play('click'); Stats.add(App.game.id, 'again'); App.startGame(App.game); };
 $('rsBack').onclick = () => { Sfx.play('click'); App.go('select'); };
 $('scrReady').addEventListener('pointerdown', e => { if (e.target.closest('button')) return; e.preventDefault(); Sfx.unlock(); App.tap(e.clientX / V.k, e.clientY / V.k); });
 const syncSound = () => { $('bSound').textContent = Sfx.on ? '🔊' : '🔈'; $('bMusic').classList.toggle('off', !(Bgm.on && Sfx.on)); };

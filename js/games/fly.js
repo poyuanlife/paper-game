@@ -4,21 +4,22 @@ registerGame({
   id: 'fly', name: '飛飛紙人', icon: '🕊️', color: '#4d96ff',
   desc: '揮手往上飛，穿過鉛筆之間的縫！',
   howto: '點一下畫面（或按空白鍵）往上飛，不按就會往下掉。穿過一組鉛筆得 1 分，碰到鉛筆或地面就結束。',
-  tapOnStart: true,
 
   start() {
     this.t = 0; this.y = V.H * 0.45; this.vy = 0; this.pipes = []; this.next = 1.0; this.score = 0; this.scroll = 0;
-    this.dead = 0; this.over = false; this.flapT = 1; this.overText = '撞到了！';
+    this.dead = 0; this.wait = true; this.over = false;   // wait：點第一下才開始飛，之前先停在空中
+    this.flapT = 1; this.overText = '撞到了！';
   },
   get px() { return Math.min(V.W * 0.3, 360); },
   PH: 118,
   get floor() { return V.H * 0.9; },
 
-  tap() { if (this.dead) return; this.vy = -560; this.flapT = 0; Sfx.play('flap'); },
+  tap() { if (this.dead) return; this.wait = false; this.vy = -560; this.flapT = 0; Sfx.play('flap'); },
   key(k) { if (k === 'space' || k === 'arrowup' || k === 'w') this.tap(); },
 
   update(dt) {
     this.t += dt; this.flapT += dt;
+    if (this.wait) { this.y = V.H * 0.45 + Math.sin(this.t * 3) * 14; this.vy = 0; this.scroll += 60 * dt; return; }
     this.vy = Math.min(900, this.vy + 1750 * dt); this.y += this.vy * dt;
     if (this.dead) { this.dead += dt; if (this.y > this.floor) { this.y = this.floor; this.vy = 0; } if (this.dead > 1.1) this.over = true; return; }
     const speed = Math.min(390, 250 + this.score * 5), dx = speed * dt; this.scroll += dx;
@@ -79,6 +80,7 @@ registerGame({
     pose.rot = clamp(this.vy / 1400, -0.35, 0.6) + (this.dead ? this.dead * 5 : 0);
     if (this.dead) Object.assign(pose, P.hurt(this.dead), { rot: pose.rot });
     Puppet.draw(c, App.pup, this.px, this.y, this.PH, pose);
+    if (this.wait) Kid.text(c, '👆 點一下往上飛', V.W / 2, V.H * 0.25, 30, '#2f5fa8');
   },
   hud() { return { L: `<b>${this.score}</b> 分`, R: '' }; },
 });

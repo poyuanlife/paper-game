@@ -1948,3 +1948,6 @@ I18N.add({"🖍️ 拍畫畫": "🖍️ Drawing", "畫放平": "Lay the drawing 
 
 // 2026-11-19：兒童 App 規定（隱私、家長關卡、刪除照片、揍揍紙片人台詞）
 I18N.add({"🔒 隱私權政策":"🔒 Privacy Policy","🗑️ 刪除拍過的紙片人":"🗑️ Delete saved paper dolls","請大人幫忙":"Grown-up help needed","分享之前，請大人回答：":"Before sharing, a grown-up please answer:","確定":"OK","取消":"Cancel","答案":"Answer","要刪除拍過的紙片人嗎？刪除後不能復原。":"Delete the saved paper dolls? This cannot be undone.","已經刪除了。":"Deleted.","哎喲！":"Whoa!","手套好軟喔～":"These gloves are so soft~","嘿！偷襲！":"Hey! Sneak attack!","輕一點啦～":"Easy there~","好快的拳！":"Fast punch!","眼冒金星了～":"I'm seeing stars~","不算不算！":"That doesn't count!","嚇我一跳！":"You startled me!","肚子好癢～":"My tummy tickles~","哈哈好癢！":"Haha, that tickles!","咕嚕～":"Gurgle~","下次再比～":"Rematch next time~","肩膀":"shoulders","手肘":"elbows","膝蓋":"knees","腳":"feet"});
+
+// 2026-11-25：開始倒數
+I18N.add({"👆 點一下往上飛":"👆 Tap to fly up"});

@@ -21,6 +21,12 @@ for (const f of INCLUDE) {
   if (!fs.existsSync(p)) { console.error('找不到要放進 App 的檔案：' + f); process.exit(1); }
   copy(p, path.join(OUT, f));
 }
+// App 版完全不連外部網站（兒童 App 規定）：把網頁版的統計網址從安全設定拿掉（stats.js 在 App 裡本來就不送）
+{
+  const f = path.join(OUT, 'index.html'), s = fs.readFileSync(f, 'utf8'), t = s.replace(/ https:\/\/paper-stats\.[\w.-]+/g, '');
+  if (/https?:\/\/(?!www\.w3\.org)/.test(t.match(/Content-Security-Policy[^>]*/)[0])) { console.error('App 的安全設定裡還有外部網址'); process.exit(1); }
+  fs.writeFileSync(f, t);
+}
 console.log(`www/：${count} 個檔案，${(bytes / 1048576).toFixed(1)} MB`);
 
 const mode = process.argv.includes('--aab') ? 'aab' : process.argv.includes('--apk') ? 'apk' : '';

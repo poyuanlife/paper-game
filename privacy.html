@@ -22,6 +22,8 @@
   .lang { display: flex; gap: 8px; margin: 0 0 10px; }
   .lang a, .back { display: inline-block; padding: 6px 14px; border-radius: 999px; background: #f3ead6; color: var(--ink); text-decoration: none; font-weight: 700; font-size: .9em; }
   .back { margin-top: 28px; background: var(--accent); color: #fff; }
+  .opt { background: #e9f6ea; border-radius: 14px; padding: 10px 16px; font-weight: 700; }
+  .opt input { width: 20px; height: 20px; vertical-align: -4px; margin-right: 6px; }
   hr { border: 0; border-top: 2px dashed var(--line); margin: 40px 0 28px; }
 </style>
 </head>
@@ -31,8 +33,8 @@
 
   <section id="zh" lang="zh-Hant">
     <h1>紙片人遊樂園 隱私權政策</h1>
-    <p class="date">最後更新：2026 年 11 月 19 日</p>
-    <p class="key">一句話說明：我們不蒐集、不上傳、不分享任何資料。照片和遊戲紀錄只存在你自己的裝置上。</p>
+    <p class="date">最後更新：2026 年 11 月 25 日</p>
+    <p class="key">一句話說明：照片和遊戲紀錄只存在你自己的裝置上。App 版不傳送任何資料；網頁版只傳送匿名的遊玩次數統計（例如「某款遊戲今天被玩了幾局」），不含任何個人資料，可以關掉。</p>
 
     <h2>適合的玩家</h2>
     <p>「紙片人遊樂園」（以下稱「本 App」）適合兒童和大人一起玩。我們依照兒童隱私相關規定設計本 App，包括美國《兒童線上隱私保護法》（COPPA）和 Google Play 家庭政策。</p>
@@ -41,9 +43,19 @@
     <ul>
       <li>不需要註冊帳號，不會要你輸入姓名、電子郵件、電話或地址。</li>
       <li>沒有廣告，沒有內購。</li>
-      <li>沒有分析或追蹤工具，不讀取廣告 ID、裝置識別碼或位置資料。</li>
-      <li>本 App 不會連到外部網站或伺服器傳送資料。</li>
+      <li>沒有追蹤工具，不使用 Cookie，不讀取廣告 ID、裝置識別碼或位置資料。</li>
+      <li>App 版（從 Google Play 安裝的）不會連到外部網站或伺服器傳送資料。</li>
     </ul>
+
+    <h2>網頁版的匿名遊玩統計</h2>
+    <p>為了知道哪些遊戲太難、哪裡會卡或出錯，好讓遊戲更好玩，<b>只有網頁版</b>（poyuanlife.github.io）會傳送匿名的統計數字：</p>
+    <ul>
+      <li>會傳送：哪一款遊戲開始了幾局、玩到結束或中途離開、每局大約玩多久（分段，例如「30 秒內」）、分數落在哪一段、畫面流暢度（分段）、程式錯誤訊息，以及選的語言、是手機／平板／電腦。</li>
+      <li>不會傳送：姓名、照片、紙片人圖片、帳號、Cookie、裝置識別碼、位置，也沒有任何可以認出你是誰的編號。</li>
+      <li>伺服器只把數字加到「當天、這款遊戲」的計數器上，不保存 IP 位址，也無法分出是誰玩的。統計使用 Cloudflare 的服務。</li>
+      <li>如果瀏覽器開了「不要追蹤」（Do Not Track）或「全球隱私控制」（GPC），就不會傳送。</li>
+    </ul>
+    <p id="optZh" class="opt" hidden><label><input type="checkbox" class="optBox"> 傳送匿名遊玩統計，幫忙改進遊戲</label></p>
 
     <h2>相機與照片</h2>
     <ul>
@@ -78,8 +90,8 @@
 
   <section id="en" lang="en">
     <h1>Paper Pals Playground Privacy Policy</h1>
-    <p class="date">Last updated: November 19, 2026</p>
-    <p class="key">In short: we do not collect, upload, or share any data. Photos and game records stay on your own device.</p>
+    <p class="date">Last updated: November 25, 2026</p>
+    <p class="key">In short: photos and game records stay on your own device. The App sends no data at all. The web version sends only anonymous play counts (for example, "how many rounds of a game were played today"), with no personal information, and you can turn it off.</p>
 
     <h2>Who this app is for</h2>
     <p>Paper Pals Playground ("the App") is made for children and adults to play together. It is designed to follow children's privacy rules, including the U.S. Children's Online Privacy Protection Act (COPPA) and the Google Play Families Policy.</p>
@@ -88,9 +100,19 @@
     <ul>
       <li>No account is needed. We never ask for a name, email, phone number, or address.</li>
       <li>No ads and no in-app purchases.</li>
-      <li>No analytics or tracking tools. We do not read advertising IDs, device identifiers, or location.</li>
-      <li>The App does not send data to any outside website or server.</li>
+      <li>No tracking tools and no cookies. We do not read advertising IDs, device identifiers, or location.</li>
+      <li>The App (installed from Google Play) does not send data to any outside website or server.</li>
     </ul>
+
+    <h2>Anonymous play statistics (web version only)</h2>
+    <p>To find out which games are too hard and where things lag or break, <b>only the web version</b> (poyuanlife.github.io) sends anonymous counts:</p>
+    <ul>
+      <li>Sent: which game was started and how many times, whether a round was finished or left early, roughly how long a round lasted (in ranges, such as "under 30 seconds"), the score range, smoothness (frame-rate range), error messages, the chosen language, and whether it is a phone, tablet, or computer.</li>
+      <li>Not sent: names, photos, paper doll images, accounts, cookies, device identifiers, location, or any ID that could tell who you are.</li>
+      <li>The server only adds the numbers to a "this day, this game" counter. It does not keep IP addresses and cannot tell who played. The statistics run on Cloudflare.</li>
+      <li>If your browser has Do Not Track or Global Privacy Control turned on, nothing is sent.</li>
+    </ul>
+    <p id="optEn" class="opt" hidden><label><input type="checkbox" class="optBox"> Send anonymous play statistics to help improve the games</label></p>
 
     <h2>Camera and photos</h2>
     <ul>
@@ -123,5 +145,23 @@
 
   <a class="back" href="index.html">← 回到遊戲 / Back to the game</a>
 </main>
+<script>
+// 統計開關：只在網頁版顯示（App 版本來就不傳送）。設定存在這台裝置，和遊戲共用。
+(function () {
+  var web = location.hostname === 'poyuanlife.github.io' || (location.hostname === 'localhost' && location.port === '8090');
+  if (!web || (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform())) return;
+  var KEY = 'paper-stats-off', off = false;
+  try { off = localStorage.getItem(KEY) === '1'; } catch (e) {}
+  var boxes = document.querySelectorAll('.optBox');
+  boxes.forEach(function (b) {
+    b.checked = !off;
+    b.onchange = function () {
+      try { localStorage.setItem(KEY, b.checked ? '0' : '1'); } catch (e) {}
+      boxes.forEach(function (o) { o.checked = b.checked; });
+    };
+  });
+  document.querySelectorAll('.opt').forEach(function (p) { p.hidden = false; });
+})();
+</script>
 </body>
 </html>

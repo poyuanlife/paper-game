@@ -9,3 +9,6 @@ android/local.properties
 android/keystore.properties
 *.jks
 *.keystore
+
+# Cloudflare 統計小程式的暫存
+analytics/.wrangler/

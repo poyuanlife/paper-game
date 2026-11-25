@@ -1948,3 +1948,6 @@ I18N.add({"🖍️ 拍畫畫": "🖍️ Tranh vẽ", "畫放平": "Đặt tranh 
 
 // 2026-11-19：兒童 App 規定（隱私、家長關卡、刪除照片、揍揍紙片人台詞）
 I18N.add({"🔒 隱私權政策":"🔒 Chính sách quyền riêng tư","🗑️ 刪除拍過的紙片人":"🗑️ Xóa búp bê giấy đã lưu","請大人幫忙":"Nhờ người lớn giúp nhé","分享之前，請大人回答：":"Trước khi chia sẻ, người lớn hãy trả lời:","確定":"OK","取消":"Hủy","答案":"Đáp án","要刪除拍過的紙片人嗎？刪除後不能復原。":"Xóa các búp bê giấy đã lưu? Không thể khôi phục.","已經刪除了。":"Đã xóa.","哎喲！":"Ối!","手套好軟喔～":"Găng tay mềm quá~","嘿！偷襲！":"Ê! Đánh lén!","輕一點啦～":"Nhẹ tay thôi~","好快的拳！":"Cú đấm nhanh quá!","眼冒金星了～":"Hoa mắt rồi~","不算不算！":"Không tính, không tính!","嚇我一跳！":"Giật cả mình!","肚子好癢～":"Bụng nhột quá~","哈哈好癢！":"Haha, nhột quá!","咕嚕～":"Ọc ọc~","下次再比～":"Lần sau đấu tiếp~","肩膀":"vai","手肘":"khuỷu tay","膝蓋":"đầu gối","腳":"bàn chân"});
+
+// 2026-11-25：開始倒數
+I18N.add({"👆 點一下往上飛":"👆 Chạm để bay lên"});
