@@ -59,13 +59,13 @@ const Stats = (() => {
   function err(e) {
     const msg = String(e && (e.message || e.reason && e.reason.message || e.reason) || e || '?')
       .replace(/https?:\/\/\S+/g, '').replace(/\d+/g, '#').replace(/[^\x20-\x7e]/g, '?').trim().slice(0, 70) || '?';
-    const g = cur ? cur.g : (window.App && App.game ? App.game.id : '_app'), key = g + msg;
+    const g = cur ? cur.g : (typeof App !== 'undefined' && App.game ? App.game.id : '_app'), key = g + msg;
     if (seenErr.has(key) || seenErr.size > 20) return;   // 同一個錯誤這次開啟只記一次
     seenErr.add(key); add(g, 'err:' + msg);
   }
 
   if (on) {
-    const lang = window.I18N ? I18N.lang : 'zh', w = Math.min(screen.width, screen.height);
+    const lang = typeof I18N !== 'undefined' ? I18N.lang : 'zh', w = Math.min(screen.width, screen.height);
     add('_app', 'open'); add('_app', 'lang:' + lang);
     add('_app', 'dev:' + (matchMedia('(pointer: coarse)').matches ? (w >= 600 ? 'tablet' : 'phone') : 'desktop'));
     if (matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone) add('_app', 'dev:pwa');

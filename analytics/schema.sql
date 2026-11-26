@@ -6,3 +6,13 @@ CREATE TABLE IF NOT EXISTS c (
   n   INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (day, g, k)
 ) WITHOUT ROWID;
+
+-- 玩家留言（意見回饋）：只存日期、遊戲代號、語言、留言內容；不存 IP、裝置或任何使用者編號
+CREATE TABLE IF NOT EXISTS m (
+  id   INTEGER PRIMARY KEY AUTOINCREMENT,
+  day  TEXT NOT NULL,     -- 日期（UTC）
+  g    TEXT NOT NULL,     -- 遊戲代號；_app 是首頁的整體意見
+  lang TEXT NOT NULL,
+  t    TEXT NOT NULL      -- 留言（最多 200 字；長串數字、email 會先遮掉）
+);
+CREATE INDEX IF NOT EXISTS m_day ON m (day);

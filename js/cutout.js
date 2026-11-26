@@ -33,6 +33,14 @@ const Cutout = (() => {
     if (!visionP) { visionP = (async () => { const mp = await import(`${MP_BASE}/vision_bundle_esm.js`); return { mp, files: await mp.FilesetResolver.forVisionTasks(`${MP_BASE}/wasm`) }; })(); visionP.catch(() => { visionP = null; }); }
     return visionP;
   }
+  // 網頁版：任一種去背用過一次，就在背景把另一種的模型也存進離線快取（只是程式模型，不含照片），
+  // 這樣「用過一次以後開飛航模式也能拍」對拍人、拍貓狗都成立。App 版檔案本來就在手機裡，不用做。
+  const prefetched = new Set();
+  function keepOffline(url) {
+    if (prefetched.has(url) || !navigator.serviceWorker || !navigator.serviceWorker.controller) return;
+    prefetched.add(url);
+    setTimeout(() => fetch(url).then(r => r.arrayBuffer()).catch(() => prefetched.delete(url)), 3000);
+  }
   function getSeg(onMsg) {
     if (segP) return segP;
     segP = (async () => {
@@ -45,7 +53,7 @@ const Cutout = (() => {
       }
       throw err || new Error('無法啟動去背工具');
     })();
-    segP.catch(() => { segP = null; });
+    segP.then(() => keepOffline(MODEL), () => { segP = null; });
     return segP;
   }
 
@@ -64,7 +72,7 @@ const Cutout = (() => {
       }
       throw err || new Error('無法啟動去背工具');
     })();
-    poseP.catch(() => { poseP = null; });
+    poseP.then(() => keepOffline(SEG_MODEL), () => { poseP = null; });
     return poseP;
   }
 

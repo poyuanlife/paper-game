@@ -1951,3 +1951,9 @@ I18N.add({"🔒 隱私權政策":"🔒 Chính sách quyền riêng tư","🗑️
 
 // 2026-11-25：開始倒數
 I18N.add({"👆 點一下往上飛":"👆 Chạm để bay lên"});
+
+// 2026-11-26：意見回饋
+I18N.add({"💬 意見回饋": "💬 Góp ý", "意見回饋": "Góp ý", "好玩嗎？太難還是太簡單？哪裡有問題？都可以告訴我們。": "Có vui không? Quá khó hay quá dễ? Có lỗi gì không? Hãy cho chúng mình biết nhé.", "⚠️ 請不要寫名字、電話、地址等個人資料。": "⚠️ Đừng viết tên, số điện thoại, địa chỉ hay thông tin cá nhân khác.", "送出": "Gửi", "😍 好玩": "😍 Vui", "🙂 還好": "🙂 Tạm được", "😕 不好玩": "😕 Không vui", "太簡單": "Quá dễ", "剛好": "Vừa sức", "太難": "Quá khó", "這款好玩嗎？": "Có vui không?", "難度？": "Độ khó?", "✏️ 寫更多…": "✏️ Viết thêm…", "留言之前，請大人回答：": "Trước khi viết, nhờ người lớn trả lời:", "關於：{0}": "Về: {0}", "整體意見": "Góp ý chung", "請先寫一點內容": "Hãy viết gì đó trước nhé", "剛剛送過了，請過一分鐘再送。": "Bạn vừa gửi rồi. Vui lòng đợi một phút.", "送不出去，請檢查網路後再試一次。": "Không gửi được. Hãy kiểm tra mạng rồi thử lại.", "送出了，謝謝你的意見！": "Đã gửi. Cảm ơn góp ý của bạn!"});
+
+// 2026-11-26：照片不會上傳的提示
+I18N.add({"✈️ 不用網路也能做，開飛航模式也能拍。": "✈️ Không cần mạng, bật chế độ máy bay vẫn chụp được.", "✈️ 用過一次以後，開飛航模式也能拍（第一次會先下載去背工具，不含照片）。": "✈️ Sau lần đầu, bật chế độ máy bay vẫn chụp được (lần đầu chỉ tải công cụ tách nền, không gửi ảnh).", "圖片會用手機內建的分享功能送出，由你決定要給誰。我們收不到這張圖片。": "Ảnh được gửi bằng tính năng chia sẻ của điện thoại, bạn tự chọn gửi cho ai. Chúng mình không nhận được ảnh này.", "🔒 只會送出文字，不會附上照片或紙片人。": "🔒 Chỉ gửi chữ, không kèm ảnh hay người giấy.", "🔒 正在你的裝置上處理，照片不會傳出去": "🔒 Đang xử lý trên thiết bị của bạn, ảnh không bị gửi đi", "🔒 照片只在這台裝置上，不會上傳": "🔒 Ảnh chỉ ở trên máy này, không tải lên", "🔒 照片只存在你的裝置裡，不會上傳": "🔒 Ảnh chỉ lưu trên máy của bạn, không tải lên"});

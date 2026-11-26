@@ -174,7 +174,47 @@ button.corner.off { opacity: 0.45; text-decoration: line-through; }
 /* 首頁的連結（隱私權政策） */
 a.link { display: inline-block; margin-top: 10px; font-size: 14px; color: inherit; opacity: 0.7; padding: 6px; }
 /* 家長關卡 */
-.gate { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(40, 28, 15, 0.5); }
+.gate { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-start; justify-content: center; padding: 16px; background: rgba(40, 28, 15, 0.5); overflow-y: auto; }   /* 面板本身 margin:auto 置中；螢幕太矮時可以捲動，不會切掉按鈕 */
 .gate .panel { text-align: center; }
 .gateQ { font-size: 34px; font-weight: 900; margin: 6px 0; }
 #gateIn { width: 140px; font: 900 30px/1.2 inherit; text-align: center; padding: 8px; border: 3px solid #d9c9a8; border-radius: 12px; background: #fff; color: #4a3520; user-select: text; -webkit-user-select: text; }
+
+/* 意見回饋：結算／暫停畫面的「好玩嗎？難度？」，和寫一段話的視窗 */
+.fb[hidden], #bFeedback[hidden], .fbThanks[hidden] { display: none !important; }
+.fb { margin-top: 14px; padding-top: 10px; border-top: 2px dashed #eadfc8; }
+.fbRow { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 8px; margin: 4px 0; }
+.fbQ { font-weight: 700; font-size: 15px; min-width: 5.5em; text-align: right; }
+.fbOpts { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+button.fbBtn { min-height: 38px; padding: 4px 12px; border-radius: 99px; background: #fff; border: 2px solid #e6d7b8; font-size: 15px; font-weight: 700; color: #4a3520; }
+button.fbBtn:active { transform: translateY(2px); }
+button.fbBtn.on { background: #ffd93d; border-color: #f0b429; }
+button.fbBtn:disabled:not(.on) { opacity: 0.4; cursor: default; }
+.fbFoot { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.fbFoot button.link { margin-top: 2px; }
+.fbThanks { font-weight: 900; color: #2e9e5b; animation: pop 0.4s ease-out; }
+#fbText { width: 100%; box-sizing: border-box; font: 16px/1.5 inherit; padding: 10px; border: 3px solid #d9c9a8; border-radius: 12px; background: #fff; color: #4a3520; resize: vertical; user-select: text; -webkit-user-select: text; }
+.fbWarn { font-size: 14px; font-weight: 700; color: #b5462c; margin: 6px 0 0 !important; }
+.fbCount { font-size: 12px; opacity: 0.6; text-align: right; }
+.fbMsg { min-height: 1.4em; margin: 4px 0 0 !important; font-weight: 700; }
+.fbMsg.ok { color: #2e9e5b; } .fbMsg.err { color: #c0392b; }
+@media (max-height: 520px) {
+  .fb { margin-top: 8px; padding-top: 6px; } button.fbBtn { min-height: 32px; padding: 2px 10px; font-size: 14px; }
+  /* 手機橫放：結算面板放寬，問題和選項排在同一行；留言視窗精簡 */
+  .panel.small.result { width: min(640px, 100%); padding-top: 14px; padding-bottom: 10px; }
+  .result .score { font-size: 44px; } .panel.result h2 { margin-bottom: 4px; }
+  .fbRow { flex-wrap: nowrap; } .fbQ { min-width: 0; white-space: nowrap; }
+  .homeSafe { margin: -18px 0 8px; padding: 2px 10px; font-size: 12px; }
+  #fbBox .panel { padding-top: 14px; } #fbBox h2 { margin-bottom: 4px; } #fbBox .fbIntro { display: none; } #fbText { height: 72px; }
+}
+
+/* 照片不會上傳的提示 */
+.homeSafe { display: inline-block; margin: -12px 0 18px; padding: 4px 12px; border-radius: 99px; background: rgba(227, 246, 229, 0.92); color: #2a7a33; font-size: 14px; font-weight: 700; }
+.privacy .privSub { display: block; margin-top: 4px; font-size: 14px; font-weight: 700; }
+.native .onlyWeb, html:not(.native) .onlyApp { display: none !important; }
+#mkStart > .privacy { margin: 4px 0 2px; }
+#mkStart:not(.hidden) ~ .privLow { display: none; }   /* 開始畫面上面已經有，下面就不重複 */
+.busySafe { display: inline-block; padding: 4px 12px; border-radius: 99px; background: #e3f6e5; color: #2a7a33; font-size: 14px; font-weight: 700; }
+.camSafe { position: absolute; left: 0; right: 0; bottom: calc(max(18px, env(safe-area-inset-bottom)) + 108px); margin: 0 auto; width: fit-content; max-width: 92%;
+  padding: 4px 12px; border-radius: 99px; background: rgba(30, 110, 45, 0.75); color: #fff; font-size: 14px; font-weight: 700; }
+.gateNote { font-size: 14px; color: #2a7a33; font-weight: 700; }
+.fbNote { font-size: 13px; color: #2a7a33; font-weight: 700; margin: 2px 0 0 !important; }

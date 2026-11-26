@@ -1951,3 +1951,9 @@ I18N.add({"🔒 隱私權政策":"🔒 Privacy Policy","🗑️ 刪除拍過的�
 
 // 2026-11-25：開始倒數
 I18N.add({"👆 點一下往上飛":"👆 Tap to fly up"});
+
+// 2026-11-26：意見回饋
+I18N.add({"💬 意見回饋": "💬 Feedback", "意見回饋": "Feedback", "好玩嗎？太難還是太簡單？哪裡有問題？都可以告訴我們。": "Was it fun? Too hard or too easy? Any problems? Tell us anything.", "⚠️ 請不要寫名字、電話、地址等個人資料。": "⚠️ Please don't write names, phone numbers, addresses or other personal info.", "送出": "Send", "😍 好玩": "😍 Fun", "🙂 還好": "🙂 OK", "😕 不好玩": "😕 Not fun", "太簡單": "Too easy", "剛好": "Just right", "太難": "Too hard", "這款好玩嗎？": "Was it fun?", "難度？": "Difficulty?", "✏️ 寫更多…": "✏️ Tell us more…", "留言之前，請大人回答：": "Before writing, a grown-up please answer:", "關於：{0}": "About: {0}", "整體意見": "General feedback", "請先寫一點內容": "Please write something first", "剛剛送過了，請過一分鐘再送。": "You just sent one. Please wait a minute.", "送不出去，請檢查網路後再試一次。": "Couldn't send. Check your connection and try again.", "送出了，謝謝你的意見！": "Sent. Thanks for your feedback!"});
+
+// 2026-11-26：照片不會上傳的提示
+I18N.add({"✈️ 不用網路也能做，開飛航模式也能拍。": "✈️ No internet needed. Works even in airplane mode.", "✈️ 用過一次以後，開飛航模式也能拍（第一次會先下載去背工具，不含照片）。": "✈️ After the first use, it works even in airplane mode (the first time downloads the cut-out tool, never your photo).", "圖片會用手機內建的分享功能送出，由你決定要給誰。我們收不到這張圖片。": "The picture is sent with your phone's own share feature, to whoever you choose. We never receive it.", "🔒 只會送出文字，不會附上照片或紙片人。": "🔒 Only your text is sent, never photos or paper dolls.", "🔒 正在你的裝置上處理，照片不會傳出去": "🔒 Processing on your device. Your photo stays here.", "🔒 照片只在這台裝置上，不會上傳": "🔒 Photos stay on this device, never uploaded", "🔒 照片只存在你的裝置裡，不會上傳": "🔒 Photos stay on your device, never uploaded"});

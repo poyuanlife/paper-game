@@ -1951,3 +1951,9 @@ I18N.add({"🔒 隱私權政策":"🔒 Kebijakan Privasi","🗑️ 刪除拍過�
 
 // 2026-11-25：開始倒數
 I18N.add({"👆 點一下往上飛":"👆 Ketuk untuk terbang"});
+
+// 2026-11-26：意見回饋
+I18N.add({"💬 意見回饋": "💬 Masukan", "意見回饋": "Masukan", "好玩嗎？太難還是太簡單？哪裡有問題？都可以告訴我們。": "Seru tidak? Terlalu sulit atau terlalu mudah? Ada masalah? Ceritakan saja.", "⚠️ 請不要寫名字、電話、地址等個人資料。": "⚠️ Jangan tulis nama, nomor telepon, alamat, atau data pribadi lainnya.", "送出": "Kirim", "😍 好玩": "😍 Seru", "🙂 還好": "🙂 Lumayan", "😕 不好玩": "😕 Tidak seru", "太簡單": "Terlalu mudah", "剛好": "Pas", "太難": "Terlalu sulit", "這款好玩嗎？": "Seru tidak?", "難度？": "Tingkat kesulitan?", "✏️ 寫更多…": "✏️ Tulis lebih banyak…", "留言之前，請大人回答：": "Sebelum menulis, minta orang dewasa menjawab:", "關於：{0}": "Tentang: {0}", "整體意見": "Masukan umum", "請先寫一點內容": "Tulis sesuatu dulu ya", "剛剛送過了，請過一分鐘再送。": "Baru saja terkirim. Tunggu satu menit ya.", "送不出去，請檢查網路後再試一次。": "Gagal terkirim. Periksa internet lalu coba lagi.", "送出了，謝謝你的意見！": "Terkirim. Terima kasih atas masukannya!"});
+
+// 2026-11-26：照片不會上傳的提示
+I18N.add({"✈️ 不用網路也能做，開飛航模式也能拍。": "✈️ Tanpa internet. Mode pesawat pun tetap bisa.", "✈️ 用過一次以後，開飛航模式也能拍（第一次會先下載去背工具，不含照片）。": "✈️ Setelah pertama kali, mode pesawat pun bisa (pertama kali mengunduh alat potong, bukan foto Anda).", "圖片會用手機內建的分享功能送出，由你決定要給誰。我們收不到這張圖片。": "Gambar dikirim lewat fitur bagikan di ponsel, ke siapa pun pilihan Anda. Kami tidak menerimanya.", "🔒 只會送出文字，不會附上照片或紙片人。": "🔒 Hanya teks yang dikirim, tanpa foto atau boneka kertas.", "🔒 正在你的裝置上處理，照片不會傳出去": "🔒 Diproses di perangkat Anda, foto tidak dikirim", "🔒 照片只在這台裝置上，不會上傳": "🔒 Foto tetap di perangkat ini, tidak diunggah", "🔒 照片只存在你的裝置裡，不會上傳": "🔒 Foto hanya di perangkat Anda, tidak diunggah"});

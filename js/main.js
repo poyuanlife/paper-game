@@ -32,6 +32,7 @@ addEventListener('pointercancel', () => { Input.down = false; });
 addEventListener('keydown', e => {
   const k = e.key === ' ' ? 'space' : e.key.toLowerCase();
   if (['space', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
+  if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;   // 在輸入框打字時不要觸發遊戲按鍵（例如結算畫面按 Enter 會重玩）
   if (e.repeat) { Input.keys[k] = true; return; }
   Input.keys[k] = true; Sfx.unlock(); App.key(k);
 });
@@ -190,6 +191,7 @@ const App = {
     this.show(map[state]);
     if (state === 'select') renderGameList();
     if (state === 'home') FX.clear();
+    if ((state === 'result' || state === 'pause') && typeof Feedback !== 'undefined') Feedback.refresh();   // 好玩嗎？難度？
   },
   startGame(g) {
     if (this.game && this.game.onLeave && this.state === 'play') this.game.onLeave('restart');
@@ -401,10 +403,10 @@ async function shareResult() {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 // 家長關卡：分享（圖裡有紙片人照片）前請大人回答一題乘法（兒童 App 規定）
-function parentGate() {
+function parentGate(why = '分享之前，請大人回答：', share = why === '分享之前，請大人回答：') {
   return new Promise(done => {
     const a = 6 + Math.floor(Math.random() * 4), b = 6 + Math.floor(Math.random() * 4), box = $('gate'), inp = $('gateIn');
-    $('gateQ').textContent = `${a} × ${b} = ?`; $('gateErr').textContent = ''; inp.value = '';
+    $('gateWhy').textContent = why; $('gateNote').hidden = !share; $('gateQ').textContent = `${a} × ${b} = ?`; $('gateErr').textContent = ''; inp.value = '';
     box.classList.remove('hidden'); setTimeout(() => inp.focus(), 50);
     const close = ok => { box.classList.add('hidden'); $('gateOk').onclick = $('gateNo').onclick = inp.onkeydown = null; done(ok); };
     const check = () => { if (+inp.value.trim() === a * b && inp.value.trim() !== '') { Sfx.play('click'); close(true); } else { Sfx.play('nope'); close(false); } };
@@ -422,6 +424,7 @@ if (NATIVE) document.documentElement.classList.add('native');
 function backButton() {
   const vis = id => $(id) && !$(id).classList.contains('hidden'), st = App.state;
   if (vis('gate')) return $('gateNo').click(), true;
+  if (vis('fbBox')) return $('fbCancel').click(), true;
   if (vis('installTip')) return $('installTip').classList.add('hidden'), true;
   if (st === 'play') return App.pause(), true;
   if (st === 'cam') return $('camCancel').click(), true;

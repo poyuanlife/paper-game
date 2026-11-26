@@ -26,6 +26,7 @@
   <div class="homeBox">
     <h1 class="logo"><span>紙</span><span>片</span><span>人</span><small>遊樂園</small></h1>
     <p class="tag">把自己變成紙片人，來玩小遊戲！</p>
+    <p class="homeSafe">🔒 照片只存在你的裝置裡，不會上傳</p>
     <div class="btnCol">
       <button id="bPlay" class="big">▶ 開始玩</button>
       <button id="bMake" class="big alt">📷 做我的紙片人</button>
@@ -33,6 +34,7 @@
     <button id="bChar" class="link hidden"></button>
     <button id="bInstall" class="link hidden">📲 加到主畫面，像 App 一樣玩</button>
     <p id="installTip" class="installTip hidden"></p>
+    <button id="bFeedback" class="link" hidden>💬 意見回饋</button>
     <a class="link" href="privacy.html">🔒 隱私權政策</a>
   </div>
   <button id="bSound" class="corner">🔊</button>
@@ -100,6 +102,11 @@
           <li class="no">鉛筆、淡色的線比較抓不到</li>
         </ul>
       </div>
+      <div class="privacy">
+        🔒 照片只在你的裝置上處理，不會上傳。
+        <span class="privSub onlyApp">✈️ 不用網路也能做，開飛航模式也能拍。</span>
+        <span class="privSub onlyWeb">✈️ 用過一次以後，開飛航模式也能拍（第一次會先下載去背工具，不含照片）。</span>
+      </div>
       <div class="btnRow">
         <button id="mkCam" class="big">📷 拍照</button>
         <button id="mkAlbum" class="big alt">🖼️ 從相簿選</button>
@@ -117,7 +124,7 @@
       </div>
       <button id="mkLasBack" class="link">重選照片</button>
     </div>
-    <div id="mkBusy" class="hidden"><div class="spinner"></div><p id="mkMsg">處理中…</p></div>
+    <div id="mkBusy" class="hidden"><div class="spinner"></div><p id="mkMsg">處理中…</p><p class="busySafe">🔒 正在你的裝置上處理，照片不會傳出去</p></div>
     <div id="mkResult" class="hidden">
       <canvas id="mkPrev"></canvas>
       <p id="mkEditHint" class="dim small hidden"></p>
@@ -131,7 +138,7 @@
       </div>
     </div>
     <p id="mkErr" class="err"></p>
-    <p class="privacy">🔒 照片只在你的裝置上處理，不會上傳。</p>
+    <p class="privacy privLow">🔒 照片只在你的裝置上處理，不會上傳。</p>
     <button class="back" data-go="home">← 返回</button>
   </div>
 </section>
@@ -151,6 +158,7 @@
   </svg>
   <div id="camCount"></div>
   <p class="camHint" id="camHint">把手機立好，退到全身都在框裡，再按快門（有倒數）</p>
+  <p class="camSafe">🔒 照片只在這台裝置上，不會上傳</p>
   <div class="camBar">
     <button id="camCancel" class="round">✕</button>
     <button id="camTimer" class="pill">⏱ 10 秒</button>
@@ -184,6 +192,7 @@
       <button id="psRestart" class="big alt">↻ 重新開始</button>
       <button id="psQuit" class="big alt">選別的遊戲</button>
     </div>
+    <div class="fb" data-fb hidden></div>
   </div>
 </section>
 
@@ -191,9 +200,10 @@
 <div id="gate" class="gate hidden" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
   <div class="panel small">
     <h2 id="gateTitle">請大人幫忙</h2>
-    <p>分享之前，請大人回答：</p>
+    <p id="gateWhy">分享之前，請大人回答：</p>
     <p class="gateQ"><span id="gateQ"></span></p>
     <input id="gateIn" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="3" aria-label="答案">
+    <p id="gateNote" class="gateNote" hidden>圖片會用手機內建的分享功能送出，由你決定要給誰。我們收不到這張圖片。</p>
     <p id="gateErr" class="err"></p>
     <div class="btnRow">
       <button id="gateOk" class="big">確定</button>
@@ -212,9 +222,28 @@
       <button id="rsAgain" class="big">↻ 再玩一次</button>
       <button id="rsBack" class="big alt">選遊戲</button>
     </div>
+    <div class="fb" data-fb hidden></div>
     <button id="rsShare" class="link">📸 存成圖片 / 分享</button>
   </div>
 </section>
+
+<!-- 意見回饋：寫一段話（先過家長關卡；只有網頁版） -->
+<div id="fbBox" class="gate hidden" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
+  <div class="panel small">
+    <h2 id="fbTitle">意見回饋</h2>
+    <p id="fbAbout" class="dim"></p>
+    <p class="fbIntro">好玩嗎？太難還是太簡單？哪裡有問題？都可以告訴我們。</p>
+    <textarea id="fbText" maxlength="200" rows="4" aria-label="意見回饋"></textarea>
+    <p class="fbWarn">⚠️ 請不要寫名字、電話、地址等個人資料。</p>
+    <p class="fbNote">🔒 只會送出文字，不會附上照片或紙片人。</p>
+    <div class="fbCount" id="fbCount">0 / 200</div>
+    <p id="fbMsg" class="fbMsg"></p>
+    <div class="btnRow">
+      <button id="fbSend" class="big">送出</button>
+      <button id="fbCancel" class="big alt">取消</button>
+    </div>
+  </div>
+</div>
 
 <script src="js/store.js"></script>
 <script src="js/stats.js"></script>
@@ -223,6 +252,7 @@
 <script src="js/puppet.js"></script>
 <script src="js/pet.js"></script>
 <script src="js/main.js"></script>
+<script src="js/feedback.js"></script>
 <script src="js/maker.js"></script>
 <script src="js/tilt.js"></script>
 <script src="js/kidkit.js"></script>
