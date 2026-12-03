@@ -1,7 +1,7 @@
 'use strict';
 // 疊疊紙片人：紙片人躺著被曬衣夾夾著，在上面左右晃。點一下放開，疊在下面那個的上面。歪太多會掉下去。
 registerGame({
-  id: 'stack', name: '疊疊紙片人', icon: '🏗️', color: '#2fb39a',
+  id: 'stack', name: '疊疊紙片人', icon: '🏗️', color: '#2fb39a', levels: 2,   // 簡單：晃得比較慢，歪多一點也疊得住
   desc: '把紙片人一個一個疊上去，疊到天上去！',
   howto: '紙片人會在上面左右晃，點一下畫面（或空白鍵）放下去。要疊在下面那個的上面，歪太多會掉下去。放在正中間是 PERFECT，連續 PERFECT 加分更多！掉 3 個就結束。',
 
@@ -45,8 +45,8 @@ registerGame({
 
   land(c) {
     const L = this.L, T = this.T, top = this.tower[this.tower.length - 1], sx = top ? top.x : V.W / 2, dx = c.x - sx;
-    if (Math.abs(dx) < L * 0.5) {
-      const perfect = Math.abs(dx) < L * 0.05;
+    if (Math.abs(dx) < L * byDiff(0.65, 0.5)) {
+      const perfect = Math.abs(dx) < L * byDiff(0.08, 0.05);
       if (perfect) { c.x = sx; this.perfect++; } else this.perfect = 0;
       const pts = 10 + (perfect ? 10 * Math.min(this.perfect, 5) : 0);
       this.tower.push({ x: c.x, dir: c.dir, pose: c.pose, sq: 1 });
@@ -74,7 +74,7 @@ registerGame({
     const c = this.cur;
     if (c) {
       if (c.st === 'hang') {
-        const sp = 1.5 + Math.min(this.floors, 30) * 0.075;
+        const sp = byDiff(1.1 + Math.min(this.floors, 30) * 0.04, 1.5 + Math.min(this.floors, 30) * 0.075);
         c.ph += sp * dt; c.x = V.W / 2 + Math.sin(c.ph) * c.amp; c.y = this.hookY();
       } else {
         c.vy += 2600 * dt; c.y += c.vy * dt;

@@ -1,7 +1,7 @@
 'use strict';
 // 保齡球：從球往上滑出去，滑的方向和速度決定球路。5 局、每局 2 球。全倒（Strike）和補中（Spare）有加分。
 registerGame({
-  id: 'bowling', name: '紙片保齡球', icon: '🎳', color: '#6b4fa8',
+  id: 'bowling', name: '紙片保齡球', icon: '🎳', color: '#6b4fa8', levels: 2,   // 簡單：球比較大、球路比較直
   desc: '滑一下把球丟出去，一次撞倒全部的瓶子！',
   howto: '按住球往上滑出去：滑的方向就是球走的方向，滑越快球越快。左右移動手指可以先調整球的位置。每局 2 球，一共 5 局。全倒 +20、補中 +10！',
   FRAMES: 5,
@@ -12,7 +12,7 @@ registerGame({
     const L = this.lane, cx = L.x + L.w / 2, sp = L.w * 0.16, y0 = L.top + 50; this.pins = [];
     for (let r = 0; r < 4; r++) for (let i = 0; i <= r; i++) this.pins.push({ x: cx + (i - r / 2) * sp, y: y0 + (3 - r) * sp * 0.9, vx: 0, vy: 0, down: false, fall: 0, r: L.w * 0.035 });
   },
-  resetBall() { const L = this.lane; this.ball = { x: L.x + L.w / 2, y: L.bot - 70, vx: 0, vy: 0, r: L.w * 0.07, live: false, t: 0 }; },
+  resetBall() { const L = this.lane; this.ball = { x: L.x + L.w / 2, y: L.bot - 70, vx: 0, vy: 0, r: L.w * byDiff(0.095, 0.07), live: false, t: 0 }; },
   tap(x, y) { const b = this.ball; if (!b.live && !this.msg && Math.abs(x - b.x) < 120 && y > b.y - 140) this.sw.begin(x, y); },
   update(dt) {
     this.t += dt; this.cheer = Math.max(0, this.cheer - dt);
@@ -21,7 +21,7 @@ registerGame({
     if (this.sw.on && !b.live) b.x = clamp(Input.x, L.x + b.r + 4, L.x + L.w - b.r - 4);
     this.sw.step(e => {
       if (e.vy > -250) return;
-      const sp = clamp(-e.vy, 500, 1500), ang = clamp(Math.atan2(e.vx, -e.vy), -0.25, 0.25);
+      const sp = clamp(-e.vy, 500, 1500), ang = clamp(Math.atan2(e.vx, -e.vy) * byDiff(0.6, 1), -0.25, 0.25);
       b.vx = Math.sin(ang) * sp; b.vy = -Math.cos(ang) * sp; b.live = true; b.t = 0; Sfx.play('swish');
     });
     if (this.msg) { this.msg.t -= dt; if (this.msg.t <= 0) { this.msg = null; this.next(); } return; }

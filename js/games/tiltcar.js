@@ -1,7 +1,7 @@
 'use strict';
 // 斜斜賽車：手機往左右傾斜開車、往前傾加速、往後傾煞車。閃過前面的車子，吃金幣。撞 3 次就結束。
 registerGame({
-  id: 'tiltcar', name: '斜斜賽車', icon: '🏎️', color: '#e8453c', tilt: true,
+  id: 'tiltcar', name: '斜斜賽車', icon: '🏎️', color: '#e8453c', tilt: true, levels: 2,   // 簡單：開比較慢、車子比較少、碰撞範圍比較小
   desc: '把手機當方向盤，閃過車子衝衝衝！（手機限定）',
   howto: '📱 手機限定：手機往左右傾斜轉方向盤，往前傾加速、往後傾減速。閃過前面的車子，吃 💰 金幣加分，開到草地上會變慢。撞車 3 次就結束，開越遠分數越高！（電腦用方向鍵）',
   CARS: ['🚗', '🚕', '🚙', '🚌', '🚚', '🚐'],
@@ -13,7 +13,7 @@ registerGame({
   update(dt) {
     this.t += dt; this.hurt = Math.max(0, this.hurt - dt);
     const R = this.road, cx = R.l + R.w / 2 + this.x;
-    const target = clamp(320 + this.t * 4 - Tilt.y * 220, 160, 760);
+    const target = byDiff(clamp(260 + this.t * 2 - Tilt.y * 180, 140, 520), clamp(320 + this.t * 4 - Tilt.y * 220, 160, 760));
     this.speed += (target - this.speed) * Math.min(1, dt * 2);
     const off = cx < R.l + 20 || cx > R.r - 20; if (off) this.speed = Math.min(this.speed, 200);
     this.x = clamp(this.x + Tilt.x * 520 * dt, -R.w / 2 - 20, R.w / 2 + 20);
@@ -24,7 +24,7 @@ registerGame({
       const lane = Math.floor(Math.random() * 3), lx = R.w * (lane + 0.5) / 3 - R.w / 2;
       if (Math.random() < 0.3) for (let i = 0; i < 4; i++) this.things.push({ k: 'coin', x: lx, y: -40 - i * 60, v: 0 });
       else this.things.push({ k: 'car', x: lx, y: -80, v: rand(110, 200), e: pick(this.CARS) });
-      this.spawnT = Math.max(0.35, 1.1 - this.t / 60) * rand(0.7, 1.2);
+      this.spawnT = byDiff(Math.max(0.6, 1.4 - this.t / 90), Math.max(0.35, 1.1 - this.t / 60)) * rand(0.7, 1.2);
     }
     for (const o of this.things) {
       o.y += (this.speed - o.v) * dt * V.H / 720;
@@ -32,7 +32,7 @@ registerGame({
       if (o.dead) continue;
       const dx = Math.abs(o.x - this.x), dyy = Math.abs(o.y - this.carY);
       if (o.k === 'coin' && dx < 40 && dyy < 40) { o.dead = 1; this.coins++; Sfx.play('coin'); }
-      if (o.k === 'car' && !this.hurt && dx < 50 && dyy < 70) {
+      if (o.k === 'car' && !this.hurt && dx < byDiff(40, 50) && dyy < byDiff(58, 70)) {
         this.lives--; this.hurt = 1.5; this.speed = 120; Sfx.play('boom'); V.shake = 12; FX.burst(R.l + R.w / 2 + this.x, this.carY - 40, 22, ['#888', '#ff9a2e', '#ffd23f'], 1);
         o.v = this.speed + 200;
         if (this.lives <= 0) { this.over = true; return; }

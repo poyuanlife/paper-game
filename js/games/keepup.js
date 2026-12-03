@@ -1,7 +1,7 @@
 'use strict';
 // 頂足球：點球就把球踢上去，不要讓球掉到地上。點球的左邊會往右飛、點右邊往左飛。3 顆球。
 registerGame({
-  id: 'keepup', name: '頂足球', icon: '⚽', color: '#3d8b4a',
+  id: 'keepup', name: '頂足球', icon: '⚽', color: '#3d8b4a', levels: 2,   // 簡單：球掉得比較慢、比較好點到
   desc: '一直點球，不要讓它掉到地上！',
   howto: '點足球就會把球往上踢！點球的左邊，球會往右飛；點右邊，球會往左飛。球掉到地上就少一顆，一共 3 顆球。越踢越快，看你能踢幾下！',
   R: 34,
@@ -9,13 +9,13 @@ registerGame({
   start() { this.t = 0; this.score = 0; this.over = false; this.overText = '球掉了！'; this.lives = 3; this.combo = 0; this.best = 0; this.kick = 0; this.px = V.W / 2; this.serve(); },
   serve() { this.ball = { x: V.W / 2, y: V.H * 0.3, vx: rand(-60, 60), vy: -100, rot: 0, wait: 1.2 }; this.combo = 0; },
   get floor() { return V.H * 0.92; },
-  get grav() { return 900 + Math.min(700, this.score * 8); },
+  get grav() { return byDiff(620 + Math.min(330, this.score * 4), 900 + Math.min(700, this.score * 8)); },
   tap(x, y) {
     const b = this.ball; if (b.wait > 0) { b.wait = 0; }
     const d = Math.hypot(x - b.x, y - b.y);
-    if (d > this.R + 46) return;
+    if (d > this.R + byDiff(75, 46)) return;
     const off = clamp((b.x - x) / (this.R + 20), -1, 1);
-    b.vy = -rand(820, 900) - Math.min(300, this.score * 3); b.vx = off * 420 + rand(-40, 40); b.rot += off;
+    b.vy = byDiff(-rand(690, 740) - Math.min(130, this.score * 1.5), -rand(820, 900) - Math.min(300, this.score * 3)); b.vx = off * 420 + rand(-40, 40); b.rot += off;
     this.combo++; this.score++; this.kick = 0.25; Sfx.play('punch');
     FX.burst(b.x, b.y + this.R, 6, ['#ffffff', '#cfe9b0'], 0.4);
     if (this.combo % 10 === 0) { FX.text(b.x, b.y - 60, `${this.combo} 下！`, '#e0573c', 40); Sfx.play('coin'); }

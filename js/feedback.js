@@ -41,7 +41,7 @@ const Feedback = (() => {
       document.querySelectorAll('[data-fb]').forEach(box => {
         if (!on || !g) { box.innerHTML = ''; box.hidden = true; return; }
         box.hidden = false;
-        const mine = load().v[g.id] || {};
+        const mine = load().v[App.sid] || {};   // 有難度的遊戲，每種難度分開投
         const row = (kind, q, opts) => `<div class="fbRow"><span class="fbQ">${q}</span><span class="fbOpts">` +
           opts.map(([v, t]) => `<button class="fbBtn${mine[kind] === v ? ' on' : ''}" data-kind="${kind}" data-v="${v}"${mine[kind] ? ' disabled' : ''}>${t}</button>`).join('') + '</span></div>';
         const done = mine.fun && (g.kid || mine.diff);
@@ -56,7 +56,7 @@ const Feedback = (() => {
       $('fbAbout').textContent = g ? `關於：${g.name}` : '整體意見';
       ta.value = ''; msg.textContent = ''; msg.className = 'fbMsg'; $('fbCount').textContent = `0 / ${MAX}`;
       $('fbSend').disabled = false; box.classList.remove('hidden'); setTimeout(() => ta.focus(), 50);
-      api._cur = g ? g.id : '_app';
+      api._cur = g ? App.sid : '_app';
     },
     closeText() { $('fbBox').classList.add('hidden'); },
     async sendText() {
@@ -80,7 +80,7 @@ const Feedback = (() => {
     const b = e.target.closest('.fbBtn');
     if (b && !b.disabled && typeof App !== 'undefined' && App.game) {
       Sfx.play('click');
-      if (api.vote(App.game.id, b.dataset.kind, b.dataset.v)) api.refresh();
+      if (api.vote(App.sid, b.dataset.kind, b.dataset.v)) api.refresh();
       return;
     }
     if (e.target.closest('.fbMore')) { Sfx.play('click'); api.openText(typeof App !== 'undefined' && App.state !== 'home' ? App.game : null); }

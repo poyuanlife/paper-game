@@ -13,7 +13,7 @@ const circHint = () => Tilt.active ? '📱 拿著手機一直「畫圓圈」（�
 
 // ---- 呼拉圈 ----
 registerGame({
-  id: 'hulahoop', name: '呼拉圈', icon: '🌀', color: '#e86fae', tilt: true,
+  id: 'hulahoop', name: '呼拉圈', icon: '🌀', color: '#e86fae', tilt: true, levels: 2,   // 簡單：呼拉圈掉得比較慢、轉一點就能撐住
   desc: '拿著手機畫圓圈，讓紙片人的呼拉圈一直轉不要掉！（手機限定）',
   howto: '📱 手機限定：拿著手機一直「畫圓圈」（像搖呼拉圈那樣轉著歪），紙片人的呼拉圈就會轉！轉越快越穩，太慢呼拉圈會往下掉。掉 3 次就結束，轉越多圈分數越高，限時 45 秒。（電腦：滑鼠按住繞著中間畫圈）',
   TIME: 45,
@@ -23,7 +23,7 @@ registerGame({
     this.t += dt; this.left -= dt; if (this.left <= 0) { this.left = 0; this.over = true; this.overText = `轉了 ${Math.floor(this.revs)} 圈！`; return; }
     const d = Circ(this);
     if (this.drop) { this.drop -= dt; if (this.drop <= 0) { this.drop = 0; this.E = 0.7; } return; }
-    this.E = clamp(this.E + Math.abs(d) * 0.075 - dt * (0.22 + this.t / 250), 0, 1);
+    this.E = clamp(this.E + Math.abs(d) * byDiff(0.1, 0.075) - dt * byDiff(0.14 + this.t / 500, 0.22 + this.t / 250), 0, 1);
     this.ph += dt * (4 + this.E * 10); this.acc += Math.abs(d) / (Math.PI * 2);
     while (this.acc >= 1) { this.acc--; this.revs++; const pts = this.E > 0.75 ? 15 : 10; this.score += pts; Sfx.play(this.revs % 10 ? 'tick' : 'star'); if (this.revs % 10 === 0) FX.text(V.W / 2, V.H * 0.3, `${this.revs} 圈！`, '#e86fae', 40); }
     if (this.E <= 0) { this.lives--; this.drop = 1.2; Sfx.play('boing'); V.shake = 5; FX.text(V.W / 2, V.H * 0.4, '掉下來了！', '#e8453c', 36); if (this.lives <= 0) { this.over = true; this.overText = `轉了 ${Math.floor(this.revs)} 圈！`; } }

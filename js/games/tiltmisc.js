@@ -123,7 +123,7 @@ registerGame({
 
 // ---- 蹺蹺板 ----
 registerGame({
-  id: 'seesaw', name: '動物蹺蹺板', icon: '🐒', color: '#7a8cc9', tilt: true,
+  id: 'seesaw', name: '動物蹺蹺板', icon: '🐒', color: '#7a8cc9', tilt: true, levels: 2,   // 簡單：動物來得比較慢、重的比較晚來，比較不容易倒
   desc: '動物一隻隻跳上蹺蹺板，傾斜手機保持平衡！（手機限定）',
   howto: '📱 手機限定：動物會一隻一隻跳上蹺蹺板，大象最重、老鼠最輕。蹺蹺板往哪邊倒，就把手機往另一邊歪來撐住！歪太多動物會滑下去。3 條命，撐越久分數越高。（電腦用 ← → 鍵）',
   ANIMALS: [['🐭', 0.4], ['🐰', 0.6], ['🐱', 0.8], ['🐶', 1], ['🐷', 1.3], ['🐻', 1.6], ['🐘', 2.2]],
@@ -134,10 +134,10 @@ registerGame({
     this.t += dt;
     if (this.fallT) { this.fallT -= dt; if (this.fallT <= 0) { if (this.lives <= 0) { this.over = true; return; } this.reset(); } return; }
     this.nextT -= dt;
-    if (this.nextT <= 0 && this.on.length < 8) { const A = pick(this.ANIMALS.slice(0, Math.min(7, 3 + Math.floor(this.t / 15)))); this.on.push({ e: A[0], m: A[1], x: rand(-0.9, 0.9), drop: 1 }); this.nextT = rand(3, 5) - Math.min(1.5, this.t / 40); Sfx.play('boing'); }
+    if (this.nextT <= 0 && this.on.length < byDiff(6, 8)) { const A = pick(this.ANIMALS.slice(0, Math.min(7, 3 + Math.floor(this.t / byDiff(25, 15))))); this.on.push({ e: A[0], m: A[1], x: rand(-0.9, 0.9), drop: 1 }); this.nextT = rand(3, 5) - Math.min(1.5, this.t / 40) + byDiff(1.5, 0); Sfx.play('boing'); }
     let tq = 0; for (const a of this.on) { a.drop = Math.max(0, a.drop - dt * 2.5); tq += a.m * a.x; }
-    const acc = tq * 1.1 + Math.sin(this.th) * 1.5 - Tilt.x * 4.5 - this.w * 2.2; this.w += acc * dt; this.th = clamp(this.th + this.w * dt, -0.6, 0.6);
-    if (Math.abs(this.th) > 0.3) for (const a of this.on) a.x = clamp(a.x + Math.sign(this.th) * (Math.abs(this.th) - 0.3) * 2 * dt, -1.2, 1.2);
+    const acc = tq * byDiff(0.75, 1.1) + Math.sin(this.th) * 1.5 - Tilt.x * 4.5 - this.w * 2.2; this.w += acc * dt; this.th = clamp(this.th + this.w * dt, -0.6, 0.6);
+    const slip = byDiff(0.38, 0.3); if (Math.abs(this.th) > slip) for (const a of this.on) a.x = clamp(a.x + Math.sign(this.th) * (Math.abs(this.th) - slip) * 2 * dt, -1.2, 1.2);
     const off = this.on.filter(a => Math.abs(a.x) > 1.05);
     if (off.length) { this.lives--; this.fallT = 1.2; Sfx.play('hit'); FX.text(V.W / 2, V.H * 0.35, `${off[0].e} 滑下去了！`, '#e8453c', 36); return; }
     this.score += dt * this.on.length * 3;
@@ -156,18 +156,22 @@ registerGame({
 
 // ---- 跳跳雲朵 ----
 registerGame({
-  id: 'cloudjump', name: '跳跳雲朵', icon: '☁️', color: '#6ec3f0', tilt: true,
+  id: 'cloudjump', name: '跳跳雲朵', icon: '☁️', color: '#6ec3f0', tilt: true, levels: 3,
   desc: '在雲朵上一直往上跳，傾斜手機左右移動！（手機限定）',
   howto: '📱 手機限定：紙片人會自己一直跳，左右傾斜手機讓牠跳到雲朵上，越跳越高！灰色的雲踩一下就散掉，🌀 彈簧雲會跳超高。從畫面左邊出去會從右邊回來。掉下去就結束。（電腦用 ← → 鍵）',
   start() {
     this.t = 0; this.score = 0; this.over = false; this.overText = '掉下去了！'; this.p = { x: V.W / 2, y: 0, vx: 0, vy: -900 }; this.cam = 0; this.best = 0; this.coins = 0;
-    this.plats = [{ x: V.W / 2, y: 40, w: 120, k: 'n' }]; this.topY = 40; this.fill();
+    // 簡單、普通：一開始有一整片雲地板當安全網。普通：爬高後地板捲出畫面就消失；簡單：地板跟在下面，掉下去可以救 3 次
+    this.saves = byDiff(3, 0, 0);
+    this.plats = App.diff === 2 ? [{ x: V.W / 2, y: 40, w: 120, k: 'n' }] : [{ x: V.W / 2, y: 40, w: V.W * 2 + 200, k: 'n', floor: true }];
+    this.topY = 40; this.fill();
   },
   fill() {
     while (this.topY > this.cam - V.H - 200) {
-      const h = -this.topY, gap = clamp(90 + h / 60, 90, 190); this.topY -= rand(gap * 0.7, gap);
+      const h = -this.topY, gap = clamp(90 + h / byDiff(120, 60, 60), 90, byDiff(150, 190, 190)); this.topY -= rand(gap * 0.7, gap);
       const r = Math.random(), k = h > 1500 && r < 0.15 ? 'b' : h > 800 && r < 0.3 ? 'm' : r < 0.08 ? 's' : 'n';
-      this.plats.push({ x: rand(60, V.W - 60), y: this.topY, w: rand(90, 120), k, ph: rand(0, 6), coin: Math.random() < 0.2 });
+      const wide = byDiff(40, h < 600 ? 40 : h < 1200 ? 20 : 0, 0);   // 簡單的雲一直比較寬；普通只有剛開始比較寬
+      this.plats.push({ x: rand(60, V.W - 60), y: this.topY, w: rand(90, 120) + wide, k, ph: rand(0, 6), coin: Math.random() < 0.2 });
     }
   },
   tap() { Tilt.calibrate(); },
@@ -182,10 +186,13 @@ registerGame({
       if (p.vy > 0 && py <= q.y && p.y >= q.y && Math.abs(p.x - q.x) < q.w / 2 + 10) {
         if (q.k === 'b') { q.gone = 0.001; Sfx.play('crack'); continue; }
         p.y = q.y; p.vy = q.k === 's' ? -1550 : -900; Sfx.play(q.k === 's' ? 'boing' : 'jump');
+        if (q.floor && q.y < 40 && this.saves > 0) { this.saves--; FX.text(p.x, q.y - 150, '救回來了！', '#3f8fe0', 34); if (!this.saves) q.gone = 0.001; }
       }
     }
     for (const q of this.plats) if (q.gone) q.gone += dt;
     this.cam = Math.min(this.cam, p.y - V.H * 0.45); this.best = Math.max(this.best, -p.y);
+    const fl = this.plats.find(q => q.floor);   // 簡單：地板跟著鏡頭，保持在畫面最下面
+    if (fl && !fl.gone && this.saves > 0 && this.cam + V.H - 60 < fl.y) fl.y = this.cam + V.H - 60;
     this.plats = this.plats.filter(q => q.y < this.cam + V.H + 100); this.fill();
     this.score = Math.floor(this.best / 10) + this.coins * 10;
     if (p.y > this.cam + V.H + 80) { this.over = true; this.overText = `跳了 ${Math.floor(this.best / 10)} 公尺！`; }
@@ -197,6 +204,7 @@ registerGame({
     c.save(); c.translate(0, -this.cam);
     for (const q of this.plats) {
       const a = q.gone ? Math.max(0, 1 - q.gone * 3) : 1; if (a <= 0) continue; c.globalAlpha = a;
+      if (q.floor) { for (let x = -40; x < V.W + 80; x += 70) Paper.circle(c, x, q.y + 18 + (x / 70 % 2) * 6, 46, '#ffffff', { border: 3, blur: 4 }); c.globalAlpha = 1; continue; }
       const col = q.k === 'b' ? '#b8bcc8' : q.k === 's' ? '#ffd6f0' : '#ffffff';
       Paper.circle(c, q.x - q.w * 0.25, q.y + 2, q.w * 0.25, col, { border: 3, blur: 4 }); Paper.circle(c, q.x + q.w * 0.22, q.y + 2, q.w * 0.28, col, { border: 3, blur: 4 }); Paper.circle(c, q.x, q.y - 4, q.w * 0.3, col, { border: 3, blur: 4 });
       if (q.k === 's') Kid.emoji(c, '🌀', q.x, q.y - 12, 26); if (q.k === 'm') { c.fillStyle = '#3f8fe0'; c.fillRect(q.x - 10, q.y + 14, 20, 4); }
@@ -208,7 +216,7 @@ registerGame({
     Kid.text(c, `${Math.floor(this.best / 10)} m`, V.W / 2, Kid.portrait() ? 125 : 90, 28, '#3f6fe0');
     TiltUI.hint(c, this, V.H - 30);
   },
-  hud() { return { L: `<b>${this.score}</b> 分`, R: `☁️ ${Math.floor(this.best / 10)} m` }; },
+  hud() { return { L: `<b>${this.score}</b> 分`, R: (this.saves ? '❤️'.repeat(this.saves) + ' ' : '') + `☁️ ${Math.floor(this.best / 10)} m` }; },
 });
 
 // ---- 毛毛蟲 ----

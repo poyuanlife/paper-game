@@ -35,7 +35,7 @@ function TiltRun(cfg) {
       const s = rand(0.06, 0.94), it = { K, r: K.r || 30, rot: rand(-0.3, 0.3), ph: rand(0, 6) };
       if (side) { it.x = V.W + 70; it.y = V.H * (0.12 + 0.8 * s); } else { it.x = V.W * s; it.y = cfg.dir === 'up' ? V.H + 70 : -70; }
       this.items.push(it);
-      this.spawnT = (cfg.gap || 0.7) * rand(0.6, 1.3) / (1 + this.t / 60);
+      this.spawnT = (cfg.gap || 0.7) * rand(0.6, 1.3) / (1 + this.t / 60) * byDiff(1.35, 1);   // 有難度的遊戲（levels）簡單時：東西比較少
     },
     tap() { Tilt.calibrate(); },
     update(dt) {
@@ -43,7 +43,7 @@ function TiltRun(cfg) {
       if (this.left <= 0) { this.left = 0; this.over = true; return; }
       const s = side ? Tilt.y : Tilt.x;
       this.vel += (s * 1.15 - this.vel) * Math.min(1, dt * 7); this.pos = clamp(this.pos + this.vel * dt, 0, 1);
-      const sp = (cfg.speed || 260) * (1 + this.t / 70) * (this.hurt > 0.6 && !this.lives ? 0.5 : 1);
+      const sp = (cfg.speed || 260) * (1 + this.t / 70) * (this.hurt > 0.6 && !this.lives ? 0.5 : 1) * byDiff(0.75, 1);   // 簡單：比較慢
       this.scroll += sp * dt;
       this.spawnT -= dt; if (this.spawnT <= 0) this.spawn();
       const P = this.pp(), pr = cfg.pr || 38;
@@ -54,7 +54,7 @@ function TiltRun(cfg) {
         if (it.x < -100 || it.y < -120 || it.y > V.H + 120) it.dead = 1;
         if (it.dead || it.hit) continue;
         const dist = Math.hypot(it.x - P.x, it.y - P.y);
-        if (it.K.ring ? dist < it.r * 0.75 : dist < it.r * 0.8 + pr) {
+        if (it.K.ring ? dist < it.r * 0.75 : it.K.bad ? dist < byDiff(it.r * 0.6 + pr * 0.8, it.r * 0.8 + pr) : dist < it.r * 0.8 + pr) {   // 簡單：撞到的範圍比較小
           it.hit = 1;
           if (it.K.bad) {
             if (this.hurt) { it.hit = 0; continue; }
@@ -157,7 +157,7 @@ TiltRun({
 });
 
 TiltRun({
-  id: 'meteor', name: '流星雨大作戰', icon: '☄️', color: '#3b3f8c', dir: 'down', lives: 3, speed: 300,
+  id: 'meteor', name: '流星雨大作戰', icon: '☄️', color: '#3b3f8c', dir: 'down', lives: 3, speed: 300, levels: 2,
   desc: '傾斜手機開太空船，閃過滿天隕石！（手機限定）',
   howto: '📱 手機限定：左右傾斜手機開太空船，閃開掉下來的隕石和 🛸 飛碟，收集 ⭐ 星星和 💎 寶石。撞到 3 次就結束，限時 45 秒，越後面越快！（電腦用 ← → 鍵）',
   end: '平安回到地球！', lose: '太空船撞壞了！',
@@ -173,7 +173,7 @@ TiltRun({
 });
 
 TiltRun({
-  id: 'submarine', name: '小小潛水艇', icon: '⚓', color: '#1d6fa8', dir: 'left', lives: 3, speed: 240, pr: 34,
+  id: 'submarine', name: '小小潛水艇', icon: '⚓', color: '#1d6fa8', dir: 'left', lives: 3, speed: 240, pr: 34, levels: 2,
   desc: '開潛水艇探索海底，閃開鯊魚！（手機限定）',
   howto: '📱 手機限定：手機往前傾，潛水艇往上；往後傾，潛水艇往下。收集 🐚 貝殼、🐠 小魚、💎 寶石，閃開 🦈 鯊魚和 🐡 河豚。撞到 3 次就結束，限時 45 秒。（電腦用 ↑ ↓ 鍵）',
   end: '海底探險完成！', lose: '潛水艇被撞壞了！', hintCol: '#ffffff',

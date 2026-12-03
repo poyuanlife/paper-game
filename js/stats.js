@@ -34,13 +34,13 @@ const Stats = (() => {
   const fpsB = f => bucket(f, [15, 25, 40, 55]);
 
   // 一局：從倒數結束、開始玩，到輸了／時間到（over）或中途離開（quit）
-  function begin(g) {
+  function begin(id) {   // id：遊戲代號；有難度的遊戲，簡單／困難會加 _e／_h
     if (cur) end('quit');
-    cur = { g: g.id, t: 0, frames: 0, real: 0 };
-    add(g.id, 'start');
+    cur = { g: id, t: 0, frames: 0, real: 0 };
+    add(id, 'start');
     try {
       const played = JSON.parse(localStorage.getItem(PLAYED_KEY) || '[]');
-      if (!played.includes(g.id)) { played.push(g.id); localStorage.setItem(PLAYED_KEY, JSON.stringify(played)); add(g.id, 'first'); }
+      if (!played.includes(id)) { played.push(id); localStorage.setItem(PLAYED_KEY, JSON.stringify(played)); add(id, 'first'); }
     } catch (e) {}
   }
   function tick(dt, realDt, playing) {   // 每一格畫面呼叫；playing：真的在玩（不是暫停、不是倒數）

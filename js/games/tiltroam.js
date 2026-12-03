@@ -28,7 +28,8 @@ function TiltRoam(cfg) {
       if (Math.abs(p.vx) > 20) p.face = Math.sign(p.vx);
       // 東西
       while (this.things.length < (cfg.n ?? 5)) this.addThing();
-      while (this.foes.length < (cfg.foes ? cfg.foes(this) : 0)) this.addFoe();
+      const nf = cfg.foes ? cfg.foes(this) : 0;   // 有難度的遊戲（levels）簡單時：敵人比較少、比較慢、碰撞範圍比較小
+      while (this.foes.length < (nf > 0 ? byDiff(Math.max(1, Math.round(nf * 0.6)), nf) : 0)) this.addFoe();
       for (const o of this.things) {
         o.born = Math.min(1, o.born + dt * 3);
         if (o.move === 'wander' || o.move === 'flee' || o.move === 'herd') {
@@ -45,13 +46,13 @@ function TiltRoam(cfg) {
       }
       for (const f of this.foes) {
         const d = Math.hypot(f.x - p.x, f.y - p.y) || 1;
-        if (f.chase) { f.vx += (p.x - f.x) / d * f.chase * dt * 3; f.vy += (p.y - f.y) / d * f.chase * dt * 3; }
+        if (f.chase) { const ch = f.chase * byDiff(0.7, 1); f.vx += (p.x - f.x) / d * ch * dt * 3; f.vy += (p.y - f.y) / d * ch * dt * 3; }
         else { f.vx += rand(-1, 1) * 150 * dt; f.vy += rand(-1, 1) * 150 * dt; }
-        const s = Math.hypot(f.vx, f.vy), m = f.speed || 100; if (s > m) { f.vx *= m / s; f.vy *= m / s; }
+        const s = Math.hypot(f.vx, f.vy), m = (f.speed || 100) * byDiff(0.7, 1); if (s > m) { f.vx *= m / s; f.vy *= m / s; }
         f.x += f.vx * dt; f.y += f.vy * dt;
         if (f.x < 30 || f.x > V.W - 30) f.vx *= -1; if (f.y < this.top + 20 || f.y > V.H - 30) f.vy *= -1;
         f.x = clamp(f.x, 30, V.W - 30); f.y = clamp(f.y, this.top + 20, V.H - 30);
-        if (!this.hurt && d < p.r + (f.r || 26) * 0.8) cfg.hit(this, f);
+        if (!this.hurt && d < p.r + (f.r || 26) * byDiff(0.55, 0.8)) cfg.hit(this, f);
       }
       this.things = this.things.filter(o => !o.dead); this.foes = this.foes.filter(f => !f.dead);
       if (cfg.tick) cfg.tick(this, dt);
@@ -146,7 +147,7 @@ TiltRoam({
 });
 
 TiltRoam({
-  id: 'candyghost', name: '鬼屋找糖果', icon: '👻', color: '#6b4fa8', lives: 3, n: 10,
+  id: 'candyghost', name: '鬼屋找糖果', icon: '👻', color: '#6b4fa8', lives: 3, n: 10, levels: 2,
   desc: '在鬼屋收集糖果，被小鬼追到會嚇一跳！（手機限定）',
   howto: '📱 手機限定：傾斜手機在鬼屋裡走，收集 🍬 糖果和 🍭 棒棒糖。👻 小鬼會慢慢追過來，被碰到 3 次就逃出鬼屋了！越後面小鬼越多，限時 60 秒。（電腦用方向鍵）',
   TIME: 60, end: '糖果收集完畢！', lose: '嚇得逃出鬼屋了！', hintCol: '#fff6c8',

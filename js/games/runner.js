@@ -2,7 +2,7 @@
 // 跳跳跑跑：點一下跳（可以二段跳），跳過紙箱和仙人掌，吃金幣。越跑越快。
 // 手機直拿時畫面又高又窄：鏡頭拉近（z 倍），世界座標的速度也除以 z，所以障礙物出現的時間跟橫向一樣，只是看起來比較大。
 registerGame({
-  id: 'runner', name: '跳跳跑跑', icon: '🏃', color: '#f2a541',
+  id: 'runner', name: '跳跳跑跑', icon: '🏃', color: '#f2a541', levels: 2,   // 簡單：跑比較慢、加速比較慢、障礙比較少、鳥比較晚出現
   desc: '跳過障礙物、吃金幣，越跑越快！',
   howto: '點一下畫面（或按空白鍵）跳躍，空中再點一次可以二段跳。小心飛過來的鳥，牠飛得比較高！',
 
@@ -26,7 +26,7 @@ registerGame({
   key(k) { if (k === 'space' || k === 'arrowup' || k === 'w') this.tap(); },
 
   spawn() {
-    const x = this.WW + 80, r = Math.random(), late = this.t > 12;
+    const x = this.WW + 80, r = Math.random(), late = this.t > byDiff(30, 12);
     if (late && r < 0.18) this.obs.push({ k: 'bird', x, w: 64, h: 40, y: 175 + rand(0, 30), f: rand(0, 6) });
     else if (r < 0.5) this.obs.push({ k: 'box', x, w: rand(62, 80), h: rand(58, 76) });
     else if (r < 0.75) this.obs.push({ k: 'cactus', x, w: 46, h: rand(96, 124) });
@@ -36,7 +36,7 @@ registerGame({
       const n = 4 + Math.floor(Math.random() * 3), arc = Math.random() < 0.6, x0 = x + rand(260, 360);
       for (let i = 0; i < n; i++) this.items.push({ x: x0 + i * 52, y: arc ? 70 + Math.sin(i / (n - 1) * Math.PI) * 150 : 60, got: 0 });
     }
-    this.next = rand(380, 720) * Math.sqrt(this.speed / 380) / this.z;
+    this.next = rand(380, 720) * byDiff(1.3, 1) * Math.sqrt(this.speed / 380) / this.z;
   },
 
   update(dt) {
@@ -46,7 +46,7 @@ registerGame({
       if (this.dead > 1.2) this.over = true;
       return;
     }
-    this.speed = Math.min(920, 380 + this.t * 13);
+    this.speed = byDiff(Math.min(700, 320 + this.t * 7), Math.min(920, 380 + this.t * 13));
     // dist 用來算分數（跟方向無關）；dx 是世界座標的移動量
     const dx = this.speed * dt / this.z; this.dist += this.speed * dt; this.scroll += dx;
     // 跳躍：按住久一點落下比較慢（比較好控制）
@@ -63,7 +63,7 @@ registerGame({
     // 碰撞（判定比畫面小一點，比較公平）
     const hb = { x0: this.px - 26, x1: this.px + 26, y0: p.y + 8, y1: p.y + Puppet.size(App.pup, this.PH).h * 0.86 };
     for (const o of this.obs) {
-      const y0 = o.k === 'bird' ? o.y : 0, y1 = y0 + o.h, pad = 8;
+      const y0 = o.k === 'bird' ? o.y : 0, y1 = y0 + o.h, pad = byDiff(16, 8);
       if (hb.x1 > o.x - o.w / 2 + pad && hb.x0 < o.x + o.w / 2 - pad && hb.y1 > y0 + pad && hb.y0 < y1 - pad) {
         this.dead = 0.001; p.vy = 900; Sfx.play('hit'); V.shake = 10;
         FX.burst(this.px * this.z, (this.ground - p.y - 80) * this.z, 24);

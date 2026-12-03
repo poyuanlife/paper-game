@@ -169,11 +169,22 @@ const FX = (() => {
 // ---- 遊戲清單（每個遊戲檔案用 registerGame 加進來） ----
 const GAMES = [];
 function registerGame(g) { GAMES.push(g); }
+// 難度：遊戲設 levels: 2（簡單／普通）或 3（簡單／普通／困難），開始前的畫面就會出現難度按鈕。
+// 遊戲在 start() 和 update() 裡用 byDiff(簡單的值, 普通的值, 困難的值) 取值；沒給困難就用普通的值。
+function byDiff(e, n, h) { const d = App.diff; return d === 0 ? e : d === 2 && h !== undefined ? h : n; }
+const Diff = {
+  KEY: 'paper-diff',
+  load() { try { return JSON.parse(localStorage.getItem(this.KEY) || '{}'); } catch (e) { return {}; } },
+  get(g) { if (!g.levels) return 1; const d = this.load()[g.id]; return d >= 0 && d < g.levels ? d : 1; },   // 預設普通
+  set(g, d) { const o = this.load(); o[g.id] = d; try { localStorage.setItem(this.KEY, JSON.stringify(o)); } catch (e) {} },
+};
 
 // ---- 畫面切換、遊戲狀態 ----
 const App = {
-  state: 'home', game: null, pup: null, t: 0, stateT: 0, resultNew: false, cd: 0,   // cd：開始前倒數剩幾秒（倒數時遊戲不動）
+  state: 'home', game: null, pup: null, t: 0, stateT: 0, resultNew: false, cd: 0, diff: 1,   // cd：開始前倒數剩幾秒（倒數時遊戲不動）
   screens: ['scrHome', 'scrSelect', 'scrMaker', 'scrCam', 'scrReady', 'scrPause', 'scrResult'],
+  // 統計、投票、最高分用的代號：普通難度就是遊戲代號，簡單加 _e、困難加 _h（分開記）
+  get sid() { const g = this.game; return !g ? '_app' : g.id + (g.levels ? ['_e', '', '_h'][this.diff] : ''); },
   show(id) {
     for (const s of this.screens) $(s).classList.toggle('hidden', s !== id);
     $('hud').classList.toggle('hidden', !(this.state === 'play' || this.state === 'pause'));
@@ -197,15 +208,25 @@ const App = {
     if (this.game && this.game.onLeave && this.state === 'play') this.game.onLeave('restart');
     Stats.end('quit');   // 重新開始：上一局算中途離開（已經結束的不會重複算）
     if (g.tilt) Tilt.request();   // iPhone 要在點擊時問陀螺儀權限
-    this.game = g; this.cd = 0; FX.clear(); g.start();
+    this.game = g; this.diff = Diff.get(g); this.cd = 0; FX.clear(); g.start();
     $('rdName').textContent = g.name; $('rdHow').textContent = g.howto; $('rdIcon').textContent = g.icon;
-    const b = Store.best(g.id); $('rdBest').textContent = b ? `最高分：${b}` : '';
+    this.showDiff();
     this.go('ready'); this.updateHud();
+  },
+  showDiff() {
+    const g = this.game, box = $('rdDiff');
+    box.classList.toggle('hidden', !g.levels);
+    box.querySelectorAll('button').forEach(b => { const d = +b.dataset.d; b.hidden = d >= (g.levels || 0); b.classList.toggle('on', d === this.diff); });
+    const b = Store.best(this.sid); $('rdBest').textContent = b ? `最高分：${b}` : '';
+  },
+  setDiff(d) {
+    const g = this.game; if (!g || !g.levels || this.state !== 'ready') return;
+    this.diff = d; Diff.set(g, d); FX.clear(); g.start(); this.showDiff(); this.updateHud();
   },
   tap(x, y) {
     if (this.state === 'ready') {
       // 寶寶遊戲直接開始；其他遊戲先倒數 3 秒，讓玩家看清楚畫面、準備好手指
-      const g = this.game; this.go('play'); Stats.begin(g);
+      const g = this.game; this.go('play'); Stats.begin(this.sid);
       if (!g.kid && !g.noCountdown) { this.cd = 3; Sfx.play('tick'); } else if (g.tapOnStart) g.tap(x, y);
       return;
     }
@@ -215,16 +236,16 @@ const App = {
   key(k) {
     if (k === 'escape' || k === 'p') { if (this.state === 'play') this.pause(); else if (this.state === 'pause') this.resume(); return; }
     if (this.state === 'ready' && (k === 'space' || k === 'enter' || k === 'arrowup' || k === 'w')) { this.tap(V.W / 2, V.H / 2); return; }
-    if (this.state === 'result' && (k === 'enter' || k === 'space') && this.stateT > 0.8) { Stats.add(this.game.id, 'again'); this.startGame(this.game); return; }
+    if (this.state === 'result' && (k === 'enter' || k === 'space') && this.stateT > 0.8) { Stats.add(this.sid, 'again'); this.startGame(this.game); return; }
     if (this.state === 'play' && this.cd <= 0 && this.game.key) this.game.key(k);
   },
   pause() { if (this.state !== 'play') return; this.go('pause'); },
   resume() { if (this.state === 'pause') this.go('play'); },
   finish() {
     const g = this.game, s = Math.floor(g.score || 0);
-    this.resultNew = Store.setBest(g.id, s);
+    this.resultNew = Store.setBest(this.sid, s);
     Stats.end('over', s, this.resultNew);
-    $('rsScore').textContent = s; $('rsBest').textContent = Store.best(g.id);
+    $('rsScore').textContent = s; $('rsBest').textContent = Store.best(this.sid);
     $('rsNew').classList.toggle('hidden', !this.resultNew); $('rsTitle').textContent = g.overText || '結束！';
     Sfx.play(this.resultNew ? 'win' : 'over');
     if (this.resultNew) FX.burst(V.W / 2, V.H * 0.35, 40, undefined, 1.4);
@@ -363,7 +384,8 @@ $('bPause').onclick = () => { if (performance.now() - lastCanvasTap < 350) retur
 $('psResume').onclick = () => { Sfx.play('click'); App.resume(); };
 $('psRestart').onclick = () => { Sfx.play('click'); App.startGame(App.game); };
 $('psQuit').onclick = () => { Sfx.play('click'); App.go('select'); };
-$('rsAgain').onclick = () => { Sfx.play('click'); Stats.add(App.game.id, 'again'); App.startGame(App.game); };
+$('rsAgain').onclick = () => { Sfx.play('click'); Stats.add(App.sid, 'again'); App.startGame(App.game); };
+$('rdDiff').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; Sfx.play('click'); App.setDiff(+b.dataset.d); });
 $('rsBack').onclick = () => { Sfx.play('click'); App.go('select'); };
 $('scrReady').addEventListener('pointerdown', e => { if (e.target.closest('button')) return; e.preventDefault(); Sfx.unlock(); App.tap(e.clientX / V.k, e.clientY / V.k); });
 const syncSound = () => { $('bSound').textContent = Sfx.on ? '🔊' : '🔈'; $('bMusic').classList.toggle('off', !(Bgm.on && Sfx.on)); };

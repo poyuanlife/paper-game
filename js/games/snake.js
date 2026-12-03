@@ -1,7 +1,7 @@
 'use strict';
 // 貪吃紙片蛇：蛇頭是紙片人的頭！吃水果會變長、變快。撞到牆壁或自己就結束。
 registerGame({
-  id: 'snake', name: '貪吃紙片蛇', icon: '🐍', color: '#4f9a45',
+  id: 'snake', name: '貪吃紙片蛇', icon: '🐍', color: '#4f9a45', levels: 2,   // 簡單：比較慢，撞牆會從另一邊出來
   desc: '蛇頭是你的臉！吃水果變長，不要撞到自己！',
   howto: '在畫面上往上下左右滑（或用方向鍵）改變方向。吃到水果會變長、變快，⭐ 星星 50 分。撞到牆壁或自己的身體就結束了！',
   FRUITS: ['🍎', '🍌', '🍇', '🍓', '🍉', '🍒'],
@@ -25,7 +25,7 @@ registerGame({
   turn(dx, dy) { this.go = true; const last = this.queue.length ? this.queue[this.queue.length - 1] : this.dir; if (last.x === -dx && last.y === -dy || (last.x === dx && last.y === dy)) return; if (this.queue.length < 3) this.queue.push({ x: dx, y: dy }); },
   key(k) { const m = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0] }[k]; if (m) this.turn(m[0], m[1]); },
   tap(x, y) { this.sw = { x, y }; },
-  get speed() { return Math.min(14, 6 + this.ate * 0.3); },
+  get speed() { return byDiff(Math.min(9, 4.5 + this.ate * 0.15), Math.min(14, 6 + this.ate * 0.3)); },
   update(dt) {
     this.layout(); this.t += dt; this.cheer = Math.max(0, this.cheer - dt);
     // 滑動：手指移動超過 30 就轉彎（可以一路滑下去連續轉）
@@ -39,6 +39,7 @@ registerGame({
       this.acc -= 1;
       if (this.queue.length) this.dir = this.queue.shift();
       const h = this.body[0], n = { x: h.x + this.dir.x, y: h.y + this.dir.y };
+      if (App.diff === 0) { n.x = (n.x + this.cols) % this.cols; n.y = (n.y + this.rows) % this.rows; }   // 簡單：穿牆
       const hitSelf = this.body.slice(0, -1).some(b => b.x === n.x && b.y === n.y);
       if (n.x < 0 || n.y < 0 || n.x >= this.cols || n.y >= this.rows || hitSelf) { this.dead = 1; Sfx.play('hit'); V.shake = 10; return; }
       this.body.unshift(n);

@@ -15,6 +15,10 @@ for (const f of fs.readdirSync(path.join(ROOT, 'js/games')).filter(f => f.endsWi
     const id = m('id'); if (!id) continue;
     const def = { KidQuiz: { kid: true }, TiltRoam: { tilt: true }, TiltRun: { tilt: true }, ShakeGame: { tilt: true } }[wrapper] || {};   // 包裝函式預設的旗標
     games[id] = { name: m('name') || id, icon: m('icon') || '', kid: def.kid || /\bkid:\s*true/.test(head), tilt: def.tilt || /\btilt:\s*true/.test(head) };
+    // 有難度按鈕的遊戲：簡單（_e）、困難（_h）在統計頁分開成另一列
+    const levels = +((head.match(/\blevels:\s*(\d)/) || [])[1] || 0);
+    if (levels >= 2) games[id + '_e'] = { ...games[id], name: games[id].name + '（簡單）' };
+    if (levels >= 3) games[id + '_h'] = { ...games[id], name: games[id].name + '（困難）' };
   }
 }
 fs.writeFileSync(path.join(DIR, 'src/games.json'), JSON.stringify(games));

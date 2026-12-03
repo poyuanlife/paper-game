@@ -1,18 +1,18 @@
 'use strict';
 // 彈珠滾滾：傾斜手機讓彈珠（裡面是紙片人的頭）沿著沒有邊框的空中軌道滾到終點。掉下去就回到上一個旗子。5 關。
 registerGame({
-  id: 'marble', name: '彈珠滾滾', icon: '🔮', color: '#5b6fd6', tilt: true,
+  id: 'marble', name: '彈珠滾滾', icon: '🔮', color: '#5b6fd6', tilt: true, levels: 2,   // 簡單：軌道比較寬、比較直、沒有冰面、旗子比較多、滾比較慢
   desc: '傾斜手機讓彈珠滾過空中軌道！（手機限定）',
   howto: '📱 手機限定：傾斜手機，彈珠就會往那邊滾。軌道沒有邊框，滾出去會掉下去，回到上一個 🚩 旗子重來。吃 ⭐ 加分，越快到 🏁 終點分數越多。藍色的冰面很滑！一共 5 關。（電腦可以用方向鍵試玩）',
   LEVELS: 5, R: 20,
 
   start() { this.t = 0; this.score = 0; this.over = false; this.overText = '全部過關！'; this.level = 0; this.falls = 0; this.newLevel(); },
   newLevel() {
-    const lv = this.level, n = 8 + lv * 3, nodes = [{ x: 0, y: 0, w: 180, cp: true }]; let a = -Math.PI / 2;
+    const lv = this.level, easy = App.diff === 0, n = 8 + lv * 3, nodes = [{ x: 0, y: 0, w: 180, cp: true }]; let a = -Math.PI / 2;
     for (let i = 1; i <= n; i++) {
-      a = clamp(a + rand(-0.9, 0.9) * (0.7 + lv * 0.1), -Math.PI / 2 - 1.25, -Math.PI / 2 + 1.25);
+      a = clamp(a + rand(-0.9, 0.9) * (0.7 + lv * 0.1) * (easy ? 0.7 : 1), -Math.PI / 2 - 1.25, -Math.PI / 2 + 1.25);
       const p = nodes[i - 1], len = rand(170, 250), last = i === n;
-      nodes.push({ x: p.x + Math.cos(a) * len, y: p.y + Math.sin(a) * len, w: last ? 190 : clamp(150 - lv * 15 + rand(-25, 15), 58, 170), cp: !last && i % 3 === 0, ice: lv >= 1 && !last && Math.random() < 0.12 + lv * 0.05 });
+      nodes.push({ x: p.x + Math.cos(a) * len, y: p.y + Math.sin(a) * len, w: last ? 190 : clamp(150 - lv * 15 + rand(-25, 15) + (easy ? 45 : 0), easy ? 110 : 58, easy ? 200 : 170), cp: !last && i % (easy ? 2 : 3) === 0, ice: !easy && lv >= 1 && !last && Math.random() < 0.12 + lv * 0.05 });
     }
     this.nodes = nodes; this.goal = nodes[n];
     this.stars = [];
@@ -47,10 +47,10 @@ registerGame({
       if (b.fall > 0.9) { Object.assign(b, { x: this.cp.x, y: this.cp.y, vx: 0, vy: 0, fall: 0 }); }
       return;
     }
-    const surf = this.onTrack(b.x, b.y), acc = 950, fr = surf === 'ice' ? 0.15 : 1.1;
+    const surf = this.onTrack(b.x, b.y), acc = byDiff(720, 950), fr = surf === 'ice' ? 0.15 : byDiff(1.6, 1.1);
     b.vx += Tilt.x * acc * dt; b.vy += Tilt.y * acc * dt;
     b.vx *= Math.max(0, 1 - fr * dt); b.vy *= Math.max(0, 1 - fr * dt);
-    const sp = Math.hypot(b.vx, b.vy), max = 560; if (sp > max) { b.vx *= max / sp; b.vy *= max / sp; }
+    const sp = Math.hypot(b.vx, b.vy), max = byDiff(420, 560); if (sp > max) { b.vx *= max / sp; b.vy *= max / sp; }
     b.x += b.vx * dt; b.y += b.vy * dt; b.roll += sp * dt / this.R;
     if (!this.onTrack(b.x, b.y)) { b.fall = 0.001; this.falls++; this.lfalls++; Sfx.play('whiff'); setTimeout(() => Sfx.play('thud'), 400); return; }
     for (const n of this.nodes) if (n.cp && !n.hit && Math.hypot(b.x - n.x, b.y - n.y) < n.w / 2) { n.hit = true; this.cp = n; Sfx.play('coin'); const s = this.toScreen(n.x, n.y); FX.text(s.x, s.y - 50, '存檔！', '#45ad4a', 28); }

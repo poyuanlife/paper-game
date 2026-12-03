@@ -1,7 +1,7 @@
 'use strict';
 // 飛飛紙人：點一下往上飛，穿過兩支鉛筆之間的縫。
 registerGame({
-  id: 'fly', name: '飛飛紙人', icon: '🕊️', color: '#4d96ff',
+  id: 'fly', name: '飛飛紙人', icon: '🕊️', color: '#4d96ff', levels: 2,   // 簡單：比較慢、縫比較大、往下掉比較慢
   desc: '揮手往上飛，穿過鉛筆之間的縫！',
   howto: '點一下畫面（或按空白鍵）往上飛，不按就會往下掉。穿過一組鉛筆得 1 分，碰到鉛筆或地面就結束。',
 
@@ -14,20 +14,20 @@ registerGame({
   PH: 118,
   get floor() { return V.H * 0.9; },
 
-  tap() { if (this.dead) return; this.wait = false; this.vy = -560; this.flapT = 0; Sfx.play('flap'); },
+  tap() { if (this.dead) return; this.wait = false; this.vy = byDiff(-500, -560); this.flapT = 0; Sfx.play('flap'); },
   key(k) { if (k === 'space' || k === 'arrowup' || k === 'w') this.tap(); },
 
   update(dt) {
     this.t += dt; this.flapT += dt;
     if (this.wait) { this.y = V.H * 0.45 + Math.sin(this.t * 3) * 14; this.vy = 0; this.scroll += 60 * dt; return; }
-    this.vy = Math.min(900, this.vy + 1750 * dt); this.y += this.vy * dt;
+    this.vy = Math.min(byDiff(750, 900), this.vy + byDiff(1450, 1750) * dt); this.y += this.vy * dt;
     if (this.dead) { this.dead += dt; if (this.y > this.floor) { this.y = this.floor; this.vy = 0; } if (this.dead > 1.1) this.over = true; return; }
-    const speed = Math.min(390, 250 + this.score * 5), dx = speed * dt; this.scroll += dx;
+    const speed = byDiff(Math.min(300, 200 + this.score * 3), Math.min(390, 250 + this.score * 5)), dx = speed * dt; this.scroll += dx;
     this.next -= dt;
     if (this.next <= 0) {
-      const gap = Math.max(178, 255 - this.score * 3), m = 90 + gap / 2;
+      const gap = byDiff(Math.max(230, 310 - this.score * 2), Math.max(178, 255 - this.score * 3)), m = 90 + gap / 2;
       this.pipes.push({ x: V.W + 70, gy: rand(m, this.floor - m), gap, w: 74, passed: false, c: pick(['#ff6b6b', '#ffd93d', '#6bcB77', '#4d96ff', '#c77dff']) });
-      this.next = 1.55;
+      this.next = byDiff(1.85, 1.55);
     }
     for (const p of this.pipes) {
       p.x -= dx;
@@ -37,7 +37,7 @@ registerGame({
     if (this.y - this.PH < 0) { this.y = this.PH; this.vy = Math.max(0, this.vy); }
 
     // 碰撞：身體當成一個圓
-    const ph = Puppet.size(App.pup, this.PH).h, cx = this.px, cy = this.y - ph * 0.5, r = Math.max(ph, this.PH * 0.75) * 0.3;
+    const ph = Puppet.size(App.pup, this.PH).h, cx = this.px, cy = this.y - ph * 0.5, r = Math.max(ph, this.PH * 0.75) * byDiff(0.25, 0.3);
     let hit = this.y >= this.floor;
     for (const p of this.pipes) {
       const nx = clamp(cx, p.x - p.w / 2, p.x + p.w / 2);

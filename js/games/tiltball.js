@@ -99,7 +99,7 @@ registerGame({
 
 // ---- 寶石收集（有洞） ----
 registerGame({
-  id: 'gems', name: '寶石彈珠台', icon: '💎', color: '#3fa9e0', tilt: true,
+  id: 'gems', name: '寶石彈珠台', icon: '💎', color: '#3fa9e0', tilt: true, levels: 2,   // 簡單：洞比較少、比較小，要滾到比較中間才會掉
   desc: '滾彈珠收集寶石，不要掉進洞裡！（手機限定）',
   howto: '📱 手機限定：傾斜手機滾彈珠，收集所有 💎 寶石就換下一關（洞會越來越多）。掉進黑洞會少一條命，3 條命，限時 90 秒。（電腦用方向鍵）',
   TIME: 90,
@@ -107,7 +107,7 @@ registerGame({
   newRound() {
     const A = BallPhys.arena(); this.b = { x: A.x + A.w / 2, y: A.y + A.h / 2, vx: 0, vy: 0, r: 17 };
     const far = (x, y, list, m) => Math.hypot(x - this.b.x, y - this.b.y) > 90 && list.every(q => Math.hypot(q.x - x, q.y - y) > m);
-    this.holes = []; for (let i = 0, k = 0; i < 3 + this.round * 2 && k < 400; k++) { const x = rand(A.x + 30, A.x + A.w - 30), y = rand(A.y + 30, A.y + A.h - 30); if (far(x, y, this.holes, 80)) { this.holes.push({ x, y, r: rand(20, 28) }); i++; } }
+    this.holes = []; for (let i = 0, k = 0; i < byDiff(2 + this.round, 3 + this.round * 2) && k < 400; k++) { const x = rand(A.x + 30, A.x + A.w - 30), y = rand(A.y + 30, A.y + A.h - 30); if (far(x, y, this.holes, 80)) { this.holes.push({ x, y, r: byDiff(rand(17, 22), rand(20, 28)) }); i++; } }
     this.gems = []; for (let i = 0, k = 0; i < 6 && k < 400; k++) { const x = rand(A.x + 24, A.x + A.w - 24), y = rand(A.y + 24, A.y + A.h - 24); if (far(x, y, this.holes.concat(this.gems), 60)) { this.gems.push({ x, y, e: pick(['💎', '💎', '🔶', '🔷']) }); i++; } }
   },
   tap() { Tilt.calibrate(); },
@@ -116,7 +116,7 @@ registerGame({
     const b = this.b, A = BallPhys.arena();
     if (this.fall) { this.fall += dt; if (this.fall > 0.8) { this.fall = 0; b.x = A.x + A.w / 2; b.y = A.y + A.h / 2; b.vx = b.vy = 0; if (this.lives <= 0) { this.over = true; this.overText = '彈珠掉光了！'; } } return; }
     BallPhys.move(b, dt); BallPhys.bounds(b, A);
-    for (const h of this.holes) if (Math.hypot(b.x - h.x, b.y - h.y) < h.r * 0.75) { this.fall = 0.001; this.lives--; b.x = h.x; b.y = h.y; Sfx.play('whiff'); FX.text(h.x, h.y - 40, '掉下去了！', '#e8453c', 26); return; }
+    for (const h of this.holes) if (Math.hypot(b.x - h.x, b.y - h.y) < h.r * byDiff(0.6, 0.75)) { this.fall = 0.001; this.lives--; b.x = h.x; b.y = h.y; Sfx.play('whiff'); FX.text(h.x, h.y - 40, '掉下去了！', '#e8453c', 26); return; }
     for (const g of this.gems) if (!g.got && Math.hypot(b.x - g.x, b.y - g.y) < b.r + 16) { g.got = 1; this.score += 15; Sfx.play('coin'); FX.burst(g.x, g.y, 10, ['#7fd8ff', '#fff'], 0.5); }
     if (this.gems.every(g => g.got)) { this.score += 50; this.round++; Sfx.play('win'); FX.text(V.W / 2, V.H * 0.4, `第 ${this.round} 關！`, '#3f8fe0', 44); this.newRound(); }
   },
@@ -135,14 +135,14 @@ registerGame({
 
 // ---- 相撲推推 ----
 registerGame({
-  id: 'sumo', name: '彈珠相撲', icon: '🤼', color: '#d9643a', tilt: true,
+  id: 'sumo', name: '彈珠相撲', icon: '🤼', color: '#d9643a', tilt: true, levels: 2,   // 簡單：你的彈珠比較重，對手衝得比較慢
   desc: '把對手的彈珠撞出擂台！（手機限定）',
   howto: '📱 手機限定：傾斜手機讓你的彈珠（有紙片人的那顆）衝過去，把紅色彈珠撞出圓形擂台！自己掉出去會少一條命。一共 5 回合，對手會越來越多。（電腦用方向鍵）',
   start() { this.t = 0; this.score = 0; this.over = false; this.overText = '相撲冠軍！'; this.round = 0; this.lives = 3; this.newRound(); },
   ring() { const A = BallPhys.arena(); return { x: A.x + A.w / 2, y: A.y + A.h / 2, r: Math.min(A.w, A.h) * 0.44 }; },
   newRound() {
-    const R = this.ring(), n = [1, 1, 2, 2, 3][this.round]; this.me = { x: R.x, y: R.y + R.r * 0.55, vx: 0, vy: 0, r: 24, m: 1.2 };
-    this.foes = []; for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i - (n - 1) / 2) * 0.9; this.foes.push({ x: R.x + Math.cos(a) * R.r * 0.55, y: R.y + Math.sin(a) * R.r * 0.55, vx: 0, vy: 0, r: 22, m: 1, col: '#e8453c', noHead: true, fall: 0, ai: 380 + this.round * 60 }); }
+    const R = this.ring(), n = [1, 1, 2, 2, 3][this.round]; this.me = { x: R.x, y: R.y + R.r * 0.55, vx: 0, vy: 0, r: 24, m: byDiff(1.7, 1.2) };
+    this.foes = []; for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i - (n - 1) / 2) * 0.9; this.foes.push({ x: R.x + Math.cos(a) * R.r * 0.55, y: R.y + Math.sin(a) * R.r * 0.55, vx: 0, vy: 0, r: 22, m: 1, col: '#e8453c', noHead: true, fall: 0, ai: byDiff(260 + this.round * 40, 380 + this.round * 60) }); }
     this.wait = 1.2; this.fallMe = 0;
   },
   tap() { Tilt.calibrate(); },

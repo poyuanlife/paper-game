@@ -109,7 +109,7 @@ TiltRoam({
 
 // ---- 幽浮抓乳牛 ----
 TiltRoam({
-  id: 'ufo', name: '幽浮抓乳牛', icon: '🛸', color: '#5b6fd6', lives: 3, n: 5, r: 40, max: 420,
+  id: 'ufo', name: '幽浮抓乳牛', icon: '🛸', color: '#5b6fd6', lives: 3, n: 5, r: 40, max: 420, levels: 2,   // 簡單：直升機比較少、比較慢，吸動物比較快
   desc: '開著幽浮飛到動物上面停一下，把牠吸上來！（手機限定）',
   howto: '📱 手機限定：傾斜手機開幽浮，飛到 🐄 乳牛、🐖 小豬、🐑 綿羊上面「停一下」，光束就會把牠吸上來（綠色圈圈滿了就成功）。小心 🚁 直升機在巡邏！撞到 3 次就結束，限時 60 秒。（電腦用方向鍵）',
   TIME: 60, end: '動物都去太空旅行了！', lose: '被直升機發現了！',
@@ -120,7 +120,7 @@ TiltRoam({
   hit(g, f) { g.ouch(f, '被發現了！'); },
   herd(g, o) {
     const inBeam = Math.hypot(o.x - g.p.x, o.y - g.p.y) < g.p.r * 0.9;
-    o.lift = clamp(o.lift + (inBeam ? g.dtl * 1.1 : -g.dtl * 1.5), 0, 1);
+    o.lift = clamp(o.lift + (inBeam ? g.dtl * byDiff(1.6, 1.1) : -g.dtl * byDiff(0.8, 1.5)), 0, 1);
     if (inBeam) o.vx = o.vy = 0;
     if (o.lift >= 1 && !o.dead) { g.collect(o, o.pts, 'star'); }
     return true;

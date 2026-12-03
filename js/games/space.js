@@ -1,18 +1,18 @@
 'use strict';
 // 太空閃避：紙片人坐著火箭，手指拖著移動，躲開隕石、吃星星。盾牌可以擋一次。3 條命，撐越久分數越高。
 registerGame({
-  id: 'space', name: '太空大冒險', icon: '🌌', color: '#3b3f8c',
+  id: 'space', name: '太空大冒險', icon: '🌌', color: '#3b3f8c', levels: 2,   // 簡單：隕石比較少、比較慢，碰撞範圍比較小
   desc: '開著火箭躲隕石、收集星星！',
   howto: '手指按住畫面拖動火箭（或用方向鍵），躲開掉下來的隕石，吃 ⭐ 星星加分，🛡️ 盾牌可以擋一次撞擊。3 條命，越後面隕石越多！',
 
   start() { this.t = 0; this.score = 0; this.over = false; this.overText = '火箭撞壞了！'; this.lives = 3; this.x = V.W / 2; this.y = V.H * 0.78; this.things = []; this.spawnT = 0.5; this.hurt = 0; this.shield = 0; this.stars = Array.from({ length: 60 }, () => ({ x: Math.random(), y: Math.random(), s: rand(1, 3) })); this.dist = 0; },
   tap() {},
   spawn() {
-    const r = Math.random(), lv = this.t / 20;
+    const r = Math.random(), lv = this.t / 20 * byDiff(0.5, 1), slow = byDiff(0.75, 1);
     const k = r < 0.12 ? 'star' : r < 0.15 && !this.shield ? 'shield' : 'rock';
     const s = k === 'rock' ? rand(28, 58) : 26;
-    this.things.push({ k, x: rand(s, V.W - s), y: -s * 2, vy: (k === 'rock' ? rand(220, 320) : 200) * (1 + lv * 0.25) * V.H / 720, vx: k === 'rock' ? rand(-40, 40) : 0, s, rot: 0, vr: rand(-2, 2) });
-    this.spawnT = Math.max(0.18, 0.6 - lv * 0.08) * rand(0.6, 1.2);
+    this.things.push({ k, x: rand(s, V.W - s), y: -s * 2, vy: (k === 'rock' ? rand(220, 320) * slow : 200) * (1 + lv * 0.25) * V.H / 720, vx: k === 'rock' ? rand(-40, 40) : 0, s, rot: 0, vr: rand(-2, 2) });
+    this.spawnT = Math.max(byDiff(0.3, 0.18), 0.6 - lv * 0.08) * rand(0.6, 1.2) * byDiff(1.35, 1);
   },
   update(dt) {
     this.t += dt; this.hurt = Math.max(0, this.hurt - dt); this.dist += dt; this.score += dt * 5;
@@ -24,7 +24,7 @@ registerGame({
     for (const o of this.things) {
       o.y += o.vy * dt; o.x += o.vx * dt; o.rot += o.vr * dt;
       if (o.y > V.H + 80) o.dead = 1;
-      if (!o.dead && Math.hypot(o.x - this.x, o.y - (this.y - 10)) < o.s * 0.8 + 32) {
+      if (!o.dead && Math.hypot(o.x - this.x, o.y - (this.y - 10)) < (o.k === 'rock' ? byDiff(o.s * 0.65 + 24, o.s * 0.8 + 32) : o.s * 0.8 + 32)) {
         o.dead = 1;
         if (o.k === 'star') { this.score += 30; Sfx.play('star'); FX.burst(o.x, o.y, 14, ['#ffd23f', '#fff6c8'], 0.6); FX.text(o.x, o.y - 40, '+30', '#ffd23f', 30); }
         else if (o.k === 'shield') { this.shield = 1; Sfx.play('coin'); FX.text(o.x, o.y - 40, '防護罩！', '#7fd8ff', 30); }

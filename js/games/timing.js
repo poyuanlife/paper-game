@@ -38,7 +38,7 @@ registerGame({
 
 // ---- 疊漢堡 ----
 registerGame({
-  id: 'burger', name: '疊漢堡', icon: '🍔', color: '#d9a066',
+  id: 'burger', name: '疊漢堡', icon: '🍔', color: '#d9a066', levels: 2,   // 簡單：晃得比較慢，歪多一點也疊得住
   desc: '食材左右晃，對準了再放下去！',
   howto: '上面的食材會左右晃來晃去，點畫面（或空白鍵）把它丟下去，疊在漢堡上。對得越準分數越高，歪太多會掉下去！掉 3 次就結束，看你能疊多高。',
   ING: [['生菜', '#7dcc5c', 12], ['番茄', '#e8453c', 12], ['起司', '#ffcc1f', 8], ['肉排', '#8a4a24', 18], ['洋蔥', '#f2e6f2', 8], ['蛋', '#fff6c8', 12]],
@@ -46,7 +46,7 @@ registerGame({
   next() { const I = pick(this.ING); this.cur = { col: I[1], h: I[2], w: 170, name: I[0], ph: rand(0, 6), drop: false, y: 0, vy: 0 }; },
   get base() { return V.H * 0.88; },
   top() { return this.stack.reduce((s, l) => s + l.h, 0); },
-  sx() { const amp = Math.min(V.W * 0.32, 220); return V.W / 2 + Math.sin(this.t * (1.6 + this.stack.length * 0.08) + this.cur.ph) * amp; },
+  sx() { const amp = Math.min(V.W * 0.32, 220); return V.W / 2 + Math.sin(this.t * byDiff(1.1 + Math.min(this.stack.length, 25) * 0.04, 1.6 + this.stack.length * 0.08) + this.cur.ph) * amp; },
   get hy() { return Kid.portrait() ? 150 : 110; },
   tap() { if (!this.cur.drop && !this.fall) { this.cur.drop = true; this.cur.x = this.sx(); this.cur.sy = this.hy; this.cur.vy = 0; } },
   key(k) { if (k === 'space' || k === 'arrowdown') this.tap(); },
@@ -59,8 +59,8 @@ registerGame({
       const topY = this.top(), screenTop = this.base + this.cam - topY;
       if (C.sy >= screenTop) {
         const T = this.stack[this.stack.length - 1], off = C.x - T.x;
-        if (Math.abs(off) > T.w * 0.55) { this.miss++; this.fall = { ...C, y: topY + 10, vy: -200, rot: 0, dir: Math.sign(off), t: 0 }; Sfx.play('whiff'); FX.text(V.W / 2, V.H * 0.3, '掉下去了！', '#7a62b8', 34); return; }
-        const acc = 1 - Math.abs(off) / (T.w * 0.55); this.stack.push({ x: C.x, w: C.w, col: C.col, h: C.h }); this.score += 5 + Math.round(acc * 10);
+        if (Math.abs(off) > T.w * byDiff(0.75, 0.55)) { this.miss++; this.fall = { ...C, y: topY + 10, vy: -200, rot: 0, dir: Math.sign(off), t: 0 }; Sfx.play('whiff'); FX.text(V.W / 2, V.H * 0.3, '掉下去了！', '#7a62b8', 34); return; }
+        const acc = 1 - Math.abs(off) / (T.w * byDiff(0.75, 0.55)); this.stack.push({ x: C.x, w: C.w, col: C.col, h: C.h }); this.score += 5 + Math.round(acc * 10);
         Sfx.play(acc > 0.85 ? 'star' : 'thud'); if (acc > 0.85) FX.text(C.x, screenTop - 40, '完美！', '#ff7a00', 30);
         if (this.stack.length % 8 === 0) { this.stack.push({ x: C.x, w: 180, col: '#e9a54b', h: 26, bun: 1 }); this.score += 30; Sfx.play('win'); FX.text(V.W / 2, V.H * 0.25, '一個漢堡完成！', '#e0573c', 36); }
         this.next();
@@ -82,19 +82,19 @@ registerGame({
 
 // ---- 切水果 ----
 registerGame({
-  id: 'slice', name: '水果切切切', icon: '🍉', color: '#45ad4a',
+  id: 'slice', name: '水果切切切', icon: '🍉', color: '#45ad4a', levels: 2,   // 簡單：水果飛比較慢、比較少，炸彈比較晚、比較少，比較好切到
   desc: '手指劃過飛起來的水果，把它切開！',
   howto: '水果會從下面飛上來，用手指在畫面上「劃過」水果就能切開它！一次切到好幾個有加分。小心不要切到 💣 炸彈，也不要讓水果掉下去。失誤 3 次就結束。',
   FRUIT: [['🍉', '#e8453c'], ['🍊', '#ff9a2e'], ['🍎', '#e8453c'], ['🍍', '#ffcc1f'], ['🍋', '#ffe04a'], ['🥝', '#7dcc5c'], ['🍑', '#ff9a7a'], ['🍌', '#ffe04a']],
   start() { this.t = 0; this.score = 0; this.over = false; this.overText = ''; this.lives = 3; this.items = []; this.halves = []; this.trail = []; this.wave = 1; this.spawnT = 0.5; this.combo = 0; },
   spawn() {
-    const n = 1 + Math.floor(Math.random() * Math.min(4, 1 + this.t / 15));
-    for (let i = 0; i < n; i++) { const bomb = this.t > 8 && Math.random() < 0.12, F = pick(this.FRUIT); this.items.push({ x: rand(V.W * 0.15, V.W * 0.85), y: V.H + 40, vx: rand(-120, 120), vy: -rand(V.H * 1.05, V.H * 1.35), e: bomb ? '💣' : F[0], col: F[1], bomb, rot: 0, vr: rand(-4, 4), r: 36 }); }
-    this.spawnT = Math.max(0.7, 1.6 - this.t / 40) * rand(0.8, 1.2);
+    const n = 1 + Math.floor(Math.random() * Math.min(byDiff(3, 4), 1 + this.t / byDiff(25, 15)));
+    for (let i = 0; i < n; i++) { const bomb = this.t > byDiff(20, 8) && Math.random() < byDiff(0.07, 0.12), F = pick(this.FRUIT); this.items.push({ x: rand(V.W * 0.15, V.W * 0.85), y: V.H + 40, vx: rand(-120, 120), vy: -rand(V.H * 1.05, V.H * 1.35) * byDiff(0.84, 1), e: bomb ? '💣' : F[0], col: F[1], bomb, rot: 0, vr: rand(-4, 4), r: byDiff(48, 36) }); }
+    this.spawnT = Math.max(byDiff(1.1, 0.7), byDiff(2, 1.6) - this.t / 40) * rand(0.8, 1.2);
   },
   update(dt) {
     this.t += dt; this.spawnT -= dt; if (this.spawnT <= 0) this.spawn();
-    const g = V.H * 1.2;
+    const g = V.H * 1.2 * byDiff(0.7, 1);   // 簡單：重力小一點，水果在空中比較久
     if (Input.down) { this.trail.push({ x: Input.x, y: Input.y, t: 0 }); } for (const p of this.trail) p.t += dt; this.trail = this.trail.filter(p => p.t < 0.15);
     let cut = 0;
     for (const it of this.items) {

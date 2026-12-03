@@ -34,7 +34,7 @@ TiltRoam({
 
 // ---- 瓢蟲吃蚜蟲 ----
 TiltRoam({
-  id: 'ladybug', name: '瓢蟲吃蚜蟲', icon: '🐞', color: '#d9463c', lives: 3, n: 8, r: 26,
+  id: 'ladybug', name: '瓢蟲吃蚜蟲', icon: '🐞', color: '#d9463c', lives: 3, n: 8, r: 26, levels: 2,
   desc: '當一隻瓢蟲，吃掉葉子上的蚜蟲，小心小鳥！（手機限定）',
   howto: '📱 手機限定：傾斜手機讓瓢蟲爬過去，吃掉綠色的小蚜蟲保護葉子！🐦 小鳥會追你，被抓 3 次就結束，限時 45 秒。（電腦用方向鍵）',
   end: '葉子都保護好了！', lose: '被小鳥抓到了！',
