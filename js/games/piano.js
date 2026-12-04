@@ -1,25 +1,25 @@
 'use strict';
-// 彈鋼琴：跟著發亮的琴鍵按，就會彈出兒歌（小星星、兩隻老虎）。按別的鍵也會有聲音，不會錯。
+// 彈鋼琴：跟著發亮的琴鍵按，就會彈出兒歌（每次從 6 首裡挑 2 首，見 js/music.js）。按別的鍵也會有聲音，不會錯。
+// 聲音是真的鋼琴錄音（sounds/piano_*.mp3），還沒載入好時用合成音。
 registerGame({
-  id: 'piano', name: '彈鋼琴', icon: '🎹', color: '#ff8a1f', kid: true,
+  id: 'piano', music: true, name: '彈鋼琴', icon: '🎹', color: '#ff8a1f', kid: true,
   desc: '跟著發亮的琴鍵按，彈出好聽的兒歌！',
   howto: '按會發亮的琴鍵，就會一個音一個音彈出兒歌。按其他鍵也有聲音，可以自己亂彈！彈完兩首歌就結束。',
   KEYS: [['Do', '#e8453c', 262], ['Re', '#ff8a1f', 294], ['Mi', '#ffcc1f', 330], ['Fa', '#45ad4a', 349], ['Sol', '#2fa5c9', 392], ['La', '#3f6fe0', 440], ['Si', '#9b5bd6', 494], ['Do', '#ff7eb6', 523]],
-  // 傳統兒歌（數字 = 第幾個鍵）
-  SONGS: [
-    { name: '小星星', notes: [0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0, 4, 4, 3, 3, 2, 2, 1, 4, 4, 3, 3, 2, 2, 1, 0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0] },
-    { name: '兩隻老虎', notes: [0, 1, 2, 0, 0, 1, 2, 0, 2, 3, 4, 2, 3, 4, 4, 5, 4, 3, 2, 0, 4, 5, 4, 3, 2, 0, 0, 4, 0, 0, 4, 0] },
-  ],
   KEYMAP: ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k'],
 
-  start() { this.t = 0; this.score = 0; this.over = false; this.overText = '小小音樂家！'; this.song = 0; this.pos = 0; this.notes = []; this.press = new Array(8).fill(0); this.danceT = 0; this.doneT = 0; },
+  PITCH: [60, 62, 64, 65, 67, 69, 71, 72],
+  start() {
+    this.SONGS = Kid.shuffle(Music.SONGS.slice()).slice(0, 2).map(sg => ({ name: sg.name, notes: Music.song(sg.id).notes.map(n => musicDegree(n.m, 8)) }));
+    Music.load('piano');
+    this.t = 0; this.score = 0; this.over = false; this.overText = '小小音樂家！'; this.song = 0; this.pos = 0; this.notes = []; this.press = new Array(8).fill(0); this.danceT = 0; this.doneT = 0; },
   onEnter(prev) { if (prev === 'ready') Kid.say(`我們來彈${this.SONGS[this.song].name}`); },
   keyRect(i) {
     const P = Kid.portrait(), top = P ? V.H * 0.6 : V.H * 0.55, w = Math.min(110, (V.W - 30) / 8), x0 = V.W / 2 - w * 4;
     return { x: x0 + w * (i + 0.5), y: top + (V.H * 0.95 - top) / 2, w: w - 8, h: V.H * 0.95 - top };
   },
   play(i) {
-    const k = this.KEYS[i]; Sfx.note(k[2], 0.6, 0.2); this.press[i] = 1;
+    const k = this.KEYS[i]; Music.note('piano', this.PITCH[i]); this.press[i] = 1;
     const r = this.keyRect(i); this.notes.push({ x: r.x, y: r.y - r.h / 2, c: k[1], t: 0, s: pick(['♪', '♫', '♩']) });
     if (this.doneT) return;
     const S = this.SONGS[this.song];

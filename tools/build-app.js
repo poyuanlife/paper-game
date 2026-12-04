@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..'), OUT = path.join(ROOT, 'www');
 // 要放進 App 的檔案（其他像 _test、tools、node_modules 都不放）
-const INCLUDE = ['index.html', 'privacy.html', 'manifest.webmanifest', 'sw.js', 'css', 'js', 'fonts', 'icons', 'vendor'];
+const INCLUDE = ['index.html', 'privacy.html', 'manifest.webmanifest', 'sw.js', 'css', 'js', 'fonts', 'icons', 'vendor', 'sounds'];
 const SKIP = /(^|[\\/])(README\.md|\.DS_Store|Thumbs\.db)$/i;
 
 function copy(src, dst) {

@@ -1,0 +1,14 @@
+Instrument sounds / 樂器聲音
+==========================
+
+piano_*, xylo_*, guitar_*, violin_*, ocarina_*
+  From FluidR3_GM SoundFont, Copyright (c) 2000-2002, 2008 Frank Wen.
+  Released under the MIT License (see LICENSE-FluidR3-MIT.txt).
+  Single notes taken from the pre-rendered set at
+  https://github.com/gleitz/midi-js-soundfonts (FluidR3_GM), trimmed,
+  faded out and volume-normalized.
+
+glock_*
+  From VS Chamber Orchestra: Community Edition (VSCO 2 CE),
+  recorded by Sam Gossner & Simon Dalzell. CC0 1.0 (public domain).
+  https://github.com/sgossner/VSCO-2-CE

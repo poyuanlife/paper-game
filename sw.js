@@ -4,16 +4,19 @@
 //  - App 不連任何外部網站（兒童 App 規定）
 // 新增檔案時記得加進 SHELL，並把 VERSION 加一。
 'use strict';
-const VERSION = 'paper-v25';
+const VERSION = 'paper-v26';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
-  'js/store.js', 'js/stats.js', 'js/bgm.js', 'js/cutout.js', 'js/puppet.js', 'js/pet.js', 'js/main.js', 'js/feedback.js', 'js/kidkit.js', 'js/tilt.js', 'js/maker.js',
+  'js/store.js', 'js/stats.js', 'js/bgm.js', 'js/cutout.js', 'js/puppet.js', 'js/pet.js', 'js/main.js', 'js/feedback.js', 'js/kidkit.js', 'js/music.js', 'js/tilt.js', 'js/maker.js',
   'js/games/runner.js', 'js/games/catch.js', 'js/games/fly.js', 'js/games/boxing.js',
   'js/games/stack.js', 'js/games/launch.js', 'js/games/dance.js', 'js/games/bubble.js', 'js/games/peek.js', 'js/games/memory.js',
   'js/games/balloon.js', 'js/games/count.js', 'js/games/piano.js', 'js/games/fishing.js', 'js/games/garden.js', 'js/games/dots.js', 'js/games/coloring.js', 'js/games/puzzle.js', 'js/games/feed.js', 'js/games/shapes.js',
   'js/games/drum.js', 'js/games/eggs.js', 'js/games/bath.js', 'js/games/crossing.js', 'js/games/size.js', 'js/games/animals.js', 'js/games/sort.js', 'js/games/paint.js', 'js/games/flashlight.js', 'js/games/inflate.js', 'js/games/basket.js', 'js/games/keepup.js', 'js/games/darts.js', 'js/games/bricks.js', 'js/games/snake.js', 'js/games/space.js', 'js/games/bowling.js', 'js/games/ski.js', 'js/games/baseball.js', 'js/games/mathrush.js',
   'js/games/marble.js', 'js/games/maze.js', 'js/games/tightrope.js', 'js/games/tiltcar.js', 'js/games/tiltcatch.js',
-  'js/games/tiltrun.js', 'js/games/tiltroam.js', 'js/games/tiltball.js', 'js/games/tiltmisc.js', 'js/games/shake.js', 'js/games/board.js', 'js/games/puzzles.js', 'js/games/kidquiz.js', 'js/games/nightmarket.js', 'js/games/timing.js', 'js/games/create.js', 'js/games/tiltpack2.js', 'js/games/tiltphys.js', 'js/games/shake2.js', 'js/games/kidquiz2.js', 'js/games/kidplay.js', 'js/games/brain.js', 'js/games/skill.js', 'js/i18n.js', 'js/games/tilt3.js', 'js/games/motion3.js', 'js/games/kid3.js', 'js/games/puzzle3.js', 'js/games/board3.js', 'js/games/motion4.js', 'js/games/kid4.js', 'js/games/brain4.js',
+  'js/games/tiltrun.js', 'js/games/tiltroam.js', 'js/games/tiltball.js', 'js/games/tiltmisc.js', 'js/games/shake.js', 'js/games/board.js', 'js/games/puzzles.js', 'js/games/kidquiz.js', 'js/games/nightmarket.js', 'js/games/timing.js', 'js/games/create.js', 'js/games/tiltpack2.js', 'js/games/tiltphys.js', 'js/games/shake2.js', 'js/games/kidquiz2.js', 'js/games/kidplay.js', 'js/games/brain.js', 'js/games/skill.js', 'js/i18n.js', 'js/games/tilt3.js', 'js/games/motion3.js', 'js/games/kid3.js', 'js/games/puzzle3.js', 'js/games/board3.js', 'js/games/motion4.js', 'js/games/kid4.js', 'js/games/brain4.js', 'js/games/music1.js', 'js/games/music2.js', 'js/games/music3.js',
+  // 樂器錄音（約 200 KB，離線也要有）
+  'sounds/piano_60.mp3', 'sounds/piano_72.mp3', 'sounds/xylo_84.mp3', 'sounds/xylo_91.mp3', 'sounds/guitar_60.mp3', 'sounds/guitar_72.mp3',
+  'sounds/violin_60.mp3', 'sounds/violin_72.mp3', 'sounds/ocarina_72.mp3', 'sounds/ocarina_84.mp3', 'sounds/glock_91.mp3', 'sounds/glock_96.mp3',
   'fonts/NotoSansTC.woff2', 'fonts/NotoSansJP.woff2', 'privacy.html',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
 ];

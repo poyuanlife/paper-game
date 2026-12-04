@@ -134,7 +134,7 @@ ShakeGame({
 
 // ---- 搖搖節奏 ----
 ShakeGame({
-  id: 'shakerhythm', name: '搖搖節奏', icon: '🎼', color: '#ff7a3d',
+  id: 'shakerhythm', music: true, name: '搖搖節奏', icon: '🎼', color: '#ff7a3d',
   desc: '音符掉到圈圈的時候搖一下手機，跟著音樂打節拍！（手機限定）',
   howto: '📱 手機限定：音符會從上面掉下來，掉到下面的圈圈時「搖一下」手機！剛好對到拍子是 PERFECT，太早太晚就 MISS。一共 40 個音符，連續對到有加分！（電腦：點畫面或按空白鍵）',
   start() {

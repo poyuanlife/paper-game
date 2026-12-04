@@ -133,7 +133,7 @@ ShakeGame({
 
 // ---- 沙鈴樂團 ----
 ShakeGame({
-  id: 'maracas', name: '沙鈴樂團', icon: '🎶', color: '#e05ab0',
+  id: 'maracas', music: true, name: '沙鈴樂團', icon: '🎶', color: '#e05ab0',
   desc: '跟著節拍搖沙鈴，搖得準分數高！（手機限定）',
   howto: '📱 手機限定：手機就是沙鈴！看著中間的圈圈，圈圈縮到最小、跟節拍一起「咚」的時候搖一下。搖得越準分數越高，一共 32 拍。（電腦：跟著節拍點畫面或按空白鍵）',
   BPM: 96, N: 32,

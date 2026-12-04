@@ -218,3 +218,5 @@ button.fbBtn:disabled:not(.on) { opacity: 0.4; cursor: default; }
   padding: 4px 12px; border-radius: 99px; background: rgba(30, 110, 45, 0.75); color: #fff; font-size: 14px; font-weight: 700; }
 .gateNote { font-size: 14px; color: #2a7a33; font-weight: 700; }
 .fbNote { font-size: 13px; color: #2a7a33; font-weight: 700; margin: 2px 0 0 !important; }
+/* 遊戲分頁有 5 個：窄手機排成兩列，字不要斷在中間 */
+@media (max-width: 560px) { #gameTabs { flex-wrap: wrap; gap: 3px; } #gameTabs button { flex: 1 1 auto; white-space: nowrap; padding: 8px 10px; } }

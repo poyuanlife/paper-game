@@ -104,7 +104,7 @@ const Bgm = (() => {
   function update() {
     const has = typeof App !== 'undefined', st = has && App.state, g = has && App.game; let m = null;
     if (['home', 'select', 'maker', 'result'].includes(st)) m = 'menu';
-    else if (['ready', 'play', 'pause'].includes(st) && g && !NOMUSIC.has(g.id)) m = st === 'pause' ? 'pause' : 'game';
+    else if (['ready', 'play', 'pause'].includes(st) && g && !NOMUSIC.has(g.id) && !g.noBgm) m = st === 'pause' ? 'pause' : 'game';
     setMode(m);
   }
   // 選歌：'auto' = 輪播，數字 = 指定那一首，'off' = 關掉
