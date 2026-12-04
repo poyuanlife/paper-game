@@ -140,7 +140,7 @@ const PetPuppet = (() => {
     const pivot = (p, a, fn) => { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(a); ctx.translate(-p.x, -p.y); fn(); ctx.restore(); };
     const center = { x: (J.sh.x + J.hip.x) / 2, y: (J.sh.y + J.hip.y) / 2 };
     const scene = layer => {
-      const put = n => { const q = P[n]; if (!q) return; ctx.drawImage(layer === 0 ? q.border : q.img, q.x, q.y); if (layer === 1 && opt.decor) opt.decor(n === 'body' ? 'torso' : n, ctx, pup); };
+      const put = n => { const q = P[n]; if (!q) return; if (layer === 0 && sh) Puppet.putShadow(ctx, q, sh); ctx.drawImage(layer === 0 ? q.border : q.img, q.x, q.y); if (layer === 1 && opt.decor) opt.decor(n === 'body' ? 'torso' : n, ctx, pup); };
       ctx.save();
       ctx.translate(x, y + g('dy') * height);
       ctx.scale(k * sx, k * sy);
@@ -159,8 +159,8 @@ const PetPuppet = (() => {
       });
       ctx.restore();
     };
+    const sh = Puppet.shadowOpt(ctx, height, opt);   // 影子事先畫好（見 puppet.js）
     ctx.save();
-    if (opt.shadow !== false) { ctx.shadowColor = 'rgba(40,28,10,0.32)'; ctx.shadowBlur = Math.max(2, height * 0.035); ctx.shadowOffsetY = height * 0.02; ctx.shadowOffsetX = height * 0.01; }
     if (opt.alpha != null) ctx.globalAlpha = opt.alpha;
     scene(0);
     ctx.restore();

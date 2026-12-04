@@ -20,6 +20,34 @@ const Puppet = (() => {
   const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
   const lerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+  // ---- 影子：每個零件的影子事先畫好（深色剪影＋模糊），遊戲中直接貼，不用即時 shadowColor ----
+  // 原因：旋轉的圖加即時陰影，在部分 Android 平板（Mali-G52＋系統用 Vulkan 合成 WebView）會在白邊閃黑色方塊，也很耗效能
+  // 效果和原本一樣：每個零件先貼自己的影子再貼白邊（手臂的影子會落在身體上）；偏移、模糊都是畫布像素
+  const SHADOW = 'rgba(40,28,10,0.32)';
+  const BLURS = [0, 1, 2, 3, 4, 6, 8, 11, 16, 22, 32, 45, 64];   // 模糊量分級，避免人物大小一直變時不停重畫
+  function shadowOpt(ctx, height, opt) {
+    if (opt.shadow === false) return null;
+    const t = ctx.shadowBlur; ctx.shadowBlur = 5; const soft = ctx.shadowBlur > 0; ctx.shadowBlur = t;   // 省電畫質（LowGfx）把主畫布的模糊鎖成 0 → 硬邊影子
+    return { dx: height * 0.01, dy: height * 0.02, blur: soft ? Math.max(2, height * 0.035) : 0 };
+  }
+  function putShadow(ctx, q, o) {
+    const m = ctx.getTransform(), det = m.a * m.d - m.b * m.c;
+    if (Math.abs(det) < 1e-6) return;
+    const want = o.blur / Math.sqrt(Math.abs(det));   // 畫布像素 → 零件像素
+    const b = o.blur ? BLURS.reduce((p, v) => Math.abs(v - want) < Math.abs(p - want) ? v : p, 1) || 1 : 0;
+    const cache = q.sh || (q.sh = {});
+    let s = cache[b];
+    if (!s) {
+      const pad = Math.ceil(b * 1.5) + 1, w = q.border.width + pad * 2, h = q.border.height + pad * 2;
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d'), far = w + 50;   // 圖畫在畫布外面，只留下影子
+      x.shadowColor = SHADOW; x.shadowBlur = b; x.shadowOffsetX = far; x.drawImage(q.border, pad - far, pad);
+      s = cache[b] = { c, pad };
+    }
+    // 偏移量是畫布像素（不受旋轉縮放影響），換算回目前的座標
+    ctx.drawImage(s.c, q.x - s.pad + (m.d * o.dx - m.c * o.dy) / det, q.y - s.pad + (m.a * o.dy - m.b * o.dx) / det);
+  }
   function segDist(px, py, a, b) {
     const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy;
     const t = L ? Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / L)) : 0;
@@ -210,7 +238,7 @@ const Puppet = (() => {
     const sx = pose.sx == null ? 1 : pose.sx, sy = pose.sy == null ? 1 : pose.sy;
     const pivot = (p, a, fn) => { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(a); ctx.translate(-p.x, -p.y); fn(); ctx.restore(); };
     const scene = layer => {
-      const put = n => { const q = P[n]; if (!q) return; ctx.drawImage(layer === 0 ? q.border : q.img, q.x, q.y); if (layer === 1 && opt.decor) opt.decor(n, ctx, pup); };
+      const put = n => { const q = P[n]; if (!q) return; if (layer === 0 && sh) putShadow(ctx, q, sh); ctx.drawImage(layer === 0 ? q.border : q.img, q.x, q.y); if (layer === 1 && opt.decor) opt.decor(n, ctx, pup); };
       ctx.save();
       ctx.translate(x, y + g('dy') * height);
       ctx.scale(k * sx, k * sy);
@@ -232,8 +260,8 @@ const Puppet = (() => {
       ctx.restore();
     };
     // 第一層：整個人的白色紙邊 + 影子（接縫不會露白）；第二層：照片本身
+    const sh = shadowOpt(ctx, height, opt);
     ctx.save();
-    if (opt.shadow !== false) { ctx.shadowColor = 'rgba(40,28,10,0.32)'; ctx.shadowBlur = Math.max(2, height * 0.035); ctx.shadowOffsetY = height * 0.02; ctx.shadowOffsetX = height * 0.01; }
     if (opt.alpha != null) ctx.globalAlpha = opt.alpha;
     scene(0);
     ctx.restore();
@@ -299,5 +327,5 @@ const Puppet = (() => {
   };
   const mix = (a, b, t) => { const o = {}; for (const n of new Set([...Object.keys(a), ...Object.keys(b)])) { const d = /^h?s[xy]$/.test(n) ? 1 : 0; o[n] = (a[n] == null ? d : a[n]) * (1 - t) + (b[n] == null ? d : b[n]) * t; } return o; };
 
-  return { build, draw, size, anchors, toScreen, jointsFromLandmarks, makeDefault, Poses, mix };
+  return { build, draw, size, anchors, toScreen, jointsFromLandmarks, makeDefault, Poses, mix, shadowOpt, putShadow };
 })();
