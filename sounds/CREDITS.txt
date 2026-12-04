@@ -1,7 +1,8 @@
 Instrument sounds / 樂器聲音
 ==========================
 
-piano_*, xylo_*, guitar_*, violin_*, ocarina_*
+piano_*, xylo_*, guitar_*, violin_*, ocarina_*, trumpet_*, bottle_*,
+accordion_*, harp_*, musicbox_*, cello_*, choir_*, fx_* (bird, sea, phone, heli, clap)
   From FluidR3_GM SoundFont, Copyright (c) 2000-2002, 2008 Frank Wen.
   Released under the MIT License (see LICENSE-FluidR3-MIT.txt).
   Single notes taken from the pre-rendered set at

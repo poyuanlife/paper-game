@@ -18,7 +18,15 @@ const Music = (() => {
     violin: { file: 'violin', bases: [60, 72], sus: true },
     ocarina: { file: 'ocarina', bases: [72, 84], sus: true },
     glock: { file: 'glock', bases: [91, 96] },
+    trumpet: { file: 'trumpet', bases: [60, 72], sus: true },
+    bottle: { file: 'bottle', bases: [72, 84], sus: true },
+    accordion: { file: 'accordion', bases: [60, 72], sus: true },
+    harp: { file: 'harp', bases: [60, 72, 84] },
+    musicbox: { file: 'musicbox', bases: [72, 84] },
+    cello: { file: 'cello', bases: [48, 60], sus: true },
+    choir: { file: 'choir', bases: [60, 72], sus: true },
   };
+  const SAW = { violin: 1, cello: 1, trumpet: 1, accordion: 1 };   // 合成代替音用鋸齒波的樂器
   const buf = {}, loading = {};
   let out = null, outCtx = null, noiseB = null;
   const NOOP = { stop() {}, bend() {} };
@@ -58,9 +66,9 @@ const Music = (() => {
   }
   function synthHold(a, to, name, m, t) {
     const f = mtof(m), g = a.createGain(); g.connect(to);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(name === 'violin' ? 0.22 : 0.4, t + (name === 'violin' ? 0.08 : 0.04));
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(SAW[name] ? 0.22 : 0.4, t + (SAW[name] ? 0.08 : 0.04));
     const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; lp.connect(g);
-    const o = a.createOscillator(); o.type = name === 'violin' ? 'sawtooth' : 'sine'; o.frequency.value = f; o.connect(lp); o.start(t);
+    const o = a.createOscillator(); o.type = SAW[name] ? 'sawtooth' : 'sine'; o.frequency.value = f; o.connect(lp); o.start(t);
     const vib = a.createOscillator(), vg = a.createGain(); vib.frequency.value = 5.5; vg.gain.value = f * 0.005; vib.connect(vg); vg.connect(o.frequency); vib.start(t);
     return { o, vib, g };
   }
@@ -119,9 +127,11 @@ const Music = (() => {
     }
   }
 
-  // ---- 合唱的聲音「嗚～」：鋸齒波過共鳴濾波（像 u 的嘴型） ----
+  // ---- 合唱的聲音「啊～」：有錄音就用錄音（FluidR3 choir aahs），還沒載入好時用合成的「嗚～」 ----
   function sing(m, o = {}) {
     const a = ac(); if (!a) return NOOP;
+    if (ready('choir')) return note('choir', m, o);
+    load('choir');
     const to = dest(a), at = Math.max(a.currentTime, o.at || 0), f = mtof(m), g = a.createGain(), mix = a.createGain(); mix.gain.value = 1; g.connect(to);
     g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.5 * (o.vol || 1), at + 0.09);
     for (const [ff, q, gv] of [[350, 6, 1], [800, 8, 0.45], [2500, 10, 0.12]]) { const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = ff; bp.Q.value = q; const bg = a.createGain(); bg.gain.value = gv * 3; mix.connect(bp); bp.connect(bg); bg.connect(g); }
@@ -201,7 +211,7 @@ const Music = (() => {
     let notes = o.notesFrom ? o.notesFrom(S, B, diff) : S.notes.map(n => ({ m: n.m, t: n.beat * B, len: n.len * B, play: diff > 0 || n.beat % 1 === 0 }));
     notes = notes.map(n => Object.assign(n, { tg: o.targetOf(n), done: 0, hold: o.hold && n.len >= B * 0.95 && n.play }));
     const lead = 4 * B;   // 先數一小節
-    const ev = backing(S, B, o.style || 'band', o.style === 'kit').map(e => Object.assign(e, { t: e.t + lead }));
+    const ev = backing(S, B, o.style || 'band', o.withMel || o.style === 'kit').map(e => Object.assign(e, { t: e.t + lead }));
     for (let k = 0; k < 4; k++) ev.push({ t: k * B, k: 'hat', v: k === 0 ? 1.4 : 1 });
     notes.forEach(n => { n.t += lead; if (!n.play) ev.push({ t: n.t, k: 'auto', n }); });
     ev.sort((a, b) => a.t - b.t);
@@ -220,7 +230,7 @@ const Music = (() => {
         while (this.evI < ev.length && ev[this.evI].t < st + 0.25) {
           const e = ev[this.evI++], at = this.t0 + e.t; if (e.t < st - 0.05) continue;
           if (e.k === 'auto') { const h = this.sound(e.n, at); if (h && h.stop) h.stop(at + e.n.len * 0.95); }
-          else if (e.k === 'mel') note(o.melInst || 'piano', e.m, { at, vol: 0.55 });
+          else if (e.k === 'mel') { const h = note(o.melInst || 'piano', e.m, { at, vol: 0.55 }); if (INST[o.melInst || 'piano'].sus) h.stop(at + e.d * 0.92); }
           else drum(e.k, { at, vol: e.v, m: e.m, dur: e.d });
         }
         const bt = Math.floor((this.cur - lead) / B); if (bt !== this.beat && this.cur >= lead) { this.beat = bt; this.flash = 1; }
@@ -424,7 +434,7 @@ const Music = (() => {
         Sfx.unlock();
         if (id === 'free') { this.mode = 'free'; return; }
         this.mode = 'play'; this.songId = id;
-        this.ch = chart({ song: id, inst: d.inst, diff: App.diff, hold: d.hold, style: d.style, targetOf: n => this.targetOf(n, song(id)),
+        this.ch = chart({ song: id, inst: d.inst, diff: App.diff, hold: d.hold, style: d.style, withMel: d.withMel, melInst: d.melInst, targetOf: n => this.targetOf(n, song(id)),
           notesFrom: this.notesFrom ? (S, B, df) => this.notesFrom(S, B, df) : null, play: this.playNote ? (n, at) => this.playNote(n, at) : null,
           onMiss: () => { this.missT = 0.4; } });
         this.ch.begin();
@@ -526,5 +536,18 @@ const Music = (() => {
     }, d);
   }
 
-  return { INST, SONGS, mtof, load, ready, note, drum, sing, song, chart, clock, menu, rec, freeBar, drawFreeBar, freeBarTap, stage, drawJudge, drawProgress, GRADES, rhythmGame, KEYS, bodyAt };
+  // ---- 音效錄音（sounds/fx_<名稱>.mp3）：聲音猜猜看用 ----
+  const fxBuf = {}, fxLoading = {};
+  function fxLoad(name) {
+    if (fxBuf[name] || fxLoading[name]) return fxLoading[name] || Promise.resolve();
+    const a = Sfx.unlock(); if (!a) return Promise.resolve();
+    return (fxLoading[name] = fetch(`sounds/fx_${name}.mp3`).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+      .then(b => a.decodeAudioData(b)).then(d => { fxBuf[name] = d; }).catch(e => { console.warn('fx load failed', name, e && e.message); fxLoading[name] = null; }));
+  }
+  function fx(name, o = {}) {
+    const a = ac(); if (!a || !fxBuf[name]) { fxLoad(name); return false; }
+    const s = a.createBufferSource(), g = a.createGain(); s.buffer = fxBuf[name]; g.gain.value = o.vol == null ? 1 : o.vol; s.connect(g); g.connect(dest(a)); s.start(); return true;
+  }
+
+  return { INST, SONGS, fx, fxLoad, mtof, load, ready, note, drum, sing, song, chart, clock, menu, rec, freeBar, drawFreeBar, freeBarTap, stage, drawJudge, drawProgress, GRADES, rhythmGame, KEYS, bodyAt };
 })();

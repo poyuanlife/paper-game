@@ -192,6 +192,8 @@ registerGame({
     this.t = 0; this.score = 0; this.over = false; this.overText = ''; this.mode = 'menu';
     this.sing = [0, 0, 0, 0]; this.R = Music.rec(); this.played = 0; this.lives = 3; this.held = null;
     this.seq = []; this.inp = 0; this.phase = 'idle'; this.showT = 0; this.showI = 0; this.waitT = 0; this.round = 0;
+
+    Music.load('choir');
   },
   pos(i) {
     const wide = V.W > V.H * 1.15, gap = Math.min(wide ? 220 : 128, (V.W - 20) / 4), h = Math.min(wide ? V.H * 0.48 : V.H * 0.3, gap * 2.1, 300);
