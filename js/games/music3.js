@@ -1,8 +1,6 @@
 'use strict';
 // 音樂遊戲（三）：木琴叮叮咚、手搖鈴合奏、紙片人合唱團、紙片人 DJ 編曲台
 
-// 兒歌 → 第幾個鍵（依音名，Do = 0；低音 Sol 也算 Sol）
-function musicDegree(m, n) { const pc = ((m % 12) + 12) % 12, k = [0, 2, 4, 5, 7, 9, 11].indexOf(pc); if (m >= 72 && pc === 0 && n > 7) return 7; return Math.min(k < 0 ? 0 : k, n - 1); }
 // 寶寶的兩個大按鈕：跟著彈 / 自由彈
 function musicModeBtns(n = 2) {
   const w = Math.min(320, V.W - 60), wide = V.W > V.H * 1.15, gap = n > 2 ? (wide ? 88 : 100) : 104, h = n > 2 && wide ? 74 : 84;

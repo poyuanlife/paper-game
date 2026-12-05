@@ -551,3 +551,6 @@ const Music = (() => {
 
   return { INST, SONGS, fx, fxLoad, mtof, load, ready, note, drum, sing, song, chart, clock, menu, rec, freeBar, drawFreeBar, freeBarTap, stage, drawJudge, drawProgress, GRADES, rhythmGame, KEYS, bodyAt };
 })();
+
+// 兒歌（彈鋼琴、木琴、手搖鈴、吹瓶子、音樂盒共用，放這裡才會比各遊戲先載入） → 第幾個鍵（依音名，Do = 0；低音 Sol 也算 Sol）
+function musicDegree(m, n) { const pc = ((m % 12) + 12) % 12, k = [0, 2, 4, 5, 7, 9, 11].indexOf(pc); if (m >= 72 && pc === 0 && n > 7) return 7; return Math.min(k < 0 ? 0 : k, n - 1); }
