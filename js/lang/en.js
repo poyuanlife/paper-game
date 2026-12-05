@@ -1,6 +1,6 @@
 'use strict';
 // 英文翻譯表（由 tools 產生；key 是遊戲裡的中文原文）
-I18N.add({"紙片人遊樂園":"Paper Pals Playground",
+I18N.add({"紙片人遊樂園":"PaperMe Party",
 "遊樂園":"Playground",
 "把自己變成紙片人，來玩小遊戲！":"Turn yourself into a paper doll and play mini games!",
 "▶ 開始玩":"▶ Play",
@@ -1968,3 +1968,6 @@ I18N.add({"紙片人樂隊遊行": "Paper Parade Band", "吹響小號，帶著�
 
 // 2026-12-04：合唱團加合音
 I18N.add({"四個紙片人一起唱出好聽的合音！記順序、唱和弦、自由唱都可以": "Four paper pals sing lovely harmonies! Remember the order, sing chords, or sing freely", "選「跟著唱」：紙片人會一個一個唱，記住順序再點他們；有時候是兩個人一起唱，就要兩個一起按。錯三次就結束。選「一起唱歌」：鋼琴彈兒歌，哪幾個人發亮就用好幾根手指一起按住他們，唱出合音。選「自由唱」：好幾根手指一起按，就是合唱。": "Pick \"Sing Along\": the paper pals sing one by one—remember the order and tap them. Sometimes two sing together, so press both. Three mistakes and it's over. Pick \"Sing a Song\": the piano plays a children's song; hold down whoever lights up with several fingers to sing harmony. Pick \"Free Sing\": press with several fingers at once to sing as a choir.", "好聽的合音！": "Lovely harmony!", "一起來唱{0}": "Let's sing {0} together", "合音成功 {0} / {1} 小節！": "Harmony in {0} / {1} bars!", "好棒的和弦！": "Great chord!", "🎶 一起唱歌": "🎶 Sing a Song", "好幾根手指一起按，就是合唱！": "Press with several fingers to sing as a choir!", "準備…按住發亮的人": "Get ready… hold whoever lights up", "{0} 個人一起唱！": "{0} singing together!", "按住發亮的人一起唱！": "Hold whoever lights up and sing together!", "👥 有兩個人一起唱的地方喔": "👥 Some notes are sung by two together!", "還有一個人！": "One more!", "第 {0} / {1} 小節": "Bar {0} / {1}"});
+
+// 2026-12-04：解鎖與購買
+I18N.add({"📄 授權與素材來源": "📄 Licenses & credits", "🔓 解鎖全部遊戲": "🔓 Unlock all games", "一次購買，永久可以玩。沒有廣告、沒有訂閱。": "Buy once, play forever. No ads, no subscription.", "👨‍👩‍👧 請大人購買": "👨‍👩‍👧 Ask a grown-up to buy", "先不要": "Not now", "已經買過了？恢復購買": "Already bought? Restore purchase", "<span>🎁 免費可以玩 {0} 款</span><b>🔓 解鎖全部 {1} 款</b>": "<span>🎁 {0} free games</span><b>🔓 Unlock all {1}</b>", "🔒 解鎖後可以玩": "🔒 Unlock to play", "這是測試用的網頁版，請輸入密碼：": "This is a test web version. Please enter the password:", "進入": "Enter", "密碼": "Password", "密碼不對，請再試一次": "Wrong password, please try again", "謝謝！全部遊戲都解鎖了 🎉": "Thank you! All games are unlocked 🎉", "免費可以玩 {0} 款。解鎖之後，全部 {1} 款遊戲都能玩！": "{0} games are free. Unlock to play all {1} games!", "價格：{0}": "Price: {0}", "價格讀取中…": "Loading price…", "現在連不上 Google Play，請連上網路再試一次。": "Can't reach Google Play right now. Please connect to the internet and try again.", "購買之前，請大人回答：": "Before buying, a grown-up please answer:", "這台裝置不能購買。": "Purchases aren't available on this device.", "正在開啟 Google Play…": "Opening Google Play…", "付款處理中。完成之後會自動解鎖。": "Payment is pending. Games will unlock automatically when it's done.", "購買沒有完成，請稍後再試。": "The purchase didn't go through. Please try again later.", "正在確認…": "Checking…", "找到了！全部遊戲都解鎖了 🎉": "Found it! All games are unlocked 🎉", "這個 Google 帳號還沒有買過。": "This Google account hasn't bought it yet."});

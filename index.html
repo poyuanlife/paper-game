@@ -36,6 +36,7 @@
     <p id="installTip" class="installTip hidden"></p>
     <button id="bFeedback" class="link" hidden>💬 意見回饋</button>
     <a class="link" href="privacy.html">🔒 隱私權政策</a>
+    <a class="link" href="licenses.html">📄 授權與素材來源</a>
   </div>
   <button id="bSound" class="corner">🔊</button>
   <button id="bMusic" class="corner second" aria-label="音樂">🎵</button>
@@ -213,6 +214,22 @@
   </div>
 </div>
 
+<!-- 解鎖全部遊戲（App 版一次買斷；購買前要過家長關卡） -->
+<div id="buyBox" class="gate hidden" role="dialog" aria-modal="true" aria-labelledby="buyTitle">
+  <div class="panel small">
+    <h2 id="buyTitle">🔓 解鎖全部遊戲</h2>
+    <p id="buyCount"></p>
+    <p class="buyNote">一次購買，永久可以玩。沒有廣告、沒有訂閱。</p>
+    <p id="buyPrice" class="buyPrice"></p>
+    <div class="btnCol">
+      <button id="buyGo" class="big">👨‍👩‍👧 請大人購買</button>
+      <button id="buyNo" class="big alt">先不要</button>
+    </div>
+    <p id="buyMsg" class="buyMsg"></p>
+    <button id="buyRestore" class="link">已經買過了？恢復購買</button>
+  </div>
+</div>
+
 <section id="scrResult" class="scr top hidden">
   <div class="panel small result">
     <h2 id="rsTitle">結束！</h2>
@@ -253,6 +270,7 @@
 <script src="js/puppet.js"></script>
 <script src="js/pet.js"></script>
 <script src="js/main.js"></script>
+<script src="js/unlock.js"></script>
 <script src="js/feedback.js"></script>
 <script src="js/maker.js"></script>
 <script src="js/tilt.js"></script>

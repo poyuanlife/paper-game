@@ -19,7 +19,7 @@ OFL = 'https://github.com/google/fonts/raw/main/ofl/notosanstc/OFL.txt'
 
 
 def used_chars():
-    files = [os.path.join(ROOT, 'index.html'), os.path.join(ROOT, 'privacy.html')]
+    files = [os.path.join(ROOT, 'index.html'), os.path.join(ROOT, 'privacy.html'), os.path.join(ROOT, 'licenses.html')]
     files += glob.glob(os.path.join(ROOT, 'js', '**', '*.js'), recursive=True)
     files += glob.glob(os.path.join(ROOT, 'css', '*.css'))
     s = set(chr(c) for c in range(0x20, 0x7f))        # 英數字一定要有

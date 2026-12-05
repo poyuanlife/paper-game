@@ -208,6 +208,7 @@ const App = {
     if ((state === 'result' || state === 'pause') && typeof Feedback !== 'undefined') Feedback.refresh();   // 好玩嗎？難度？
   },
   startGame(g) {
+    if (typeof Unlock !== 'undefined' && Unlock.locked(g)) { Unlock.open(); return; }   // App 版：還沒解鎖的遊戲
     if (this.game && this.game.onLeave && this.state === 'play') this.game.onLeave('restart');
     Stats.end('quit');   // 重新開始：上一局算中途離開（已經結束的不會重複算）
     if (g.tilt) Tilt.request();   // iPhone 要在點擊時問陀螺儀權限
@@ -274,10 +275,21 @@ function renderGameList() {
   const box = $('gameList'); box.innerHTML = '';
   const tab = Store.get('gameTab', 'all');
   document.querySelectorAll('#gameTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
-  GAMES.filter(g => tab === 'all' || (tab === 'tilt' ? g.tilt : tab === 'music' ? g.music : (tab === 'kid') === !!g.kid)).forEach((g, i) => {
-    const b = document.createElement('button'); b.className = 'gcard'; b.style.setProperty('--c', g.color); b.style.setProperty('--r', (i % 2 ? 1.2 : -1.2) + 'deg');
+  // App 版還沒解鎖：最上面一條「解鎖全部」，免費的遊戲排前面，其他的上鎖
+  const lockOn = typeof Unlock !== 'undefined' && Unlock.active && !Unlock.owned;
+  if (lockOn) {
+    const u = document.createElement('button'); u.className = 'unlockBar';
+    u.innerHTML = `<span>🎁 免費可以玩 ${Unlock.FREE.size} 款</span><b>🔓 解鎖全部 ${GAMES.length} 款</b>`;
+    u.onclick = () => { Sfx.play('click'); Unlock.open(); };
+    box.appendChild(u);
+  }
+  let list = GAMES.filter(g => tab === 'all' || (tab === 'tilt' ? g.tilt : tab === 'music' ? g.music : (tab === 'kid') === !!g.kid));
+  if (lockOn) list = list.filter(g => !Unlock.locked(g)).concat(list.filter(g => Unlock.locked(g)));
+  list.forEach((g, i) => {
+    const locked = lockOn && Unlock.locked(g);
+    const b = document.createElement('button'); b.className = 'gcard' + (locked ? ' locked' : ''); b.style.setProperty('--c', g.color); b.style.setProperty('--r', (i % 2 ? 1.2 : -1.2) + 'deg');
     const best = Store.best(g.id);
-    b.innerHTML = (g.tilt ? `<span class="gKid gTilt">📱 手機體感</span>` : g.kid ? `<span class="gKid">寶寶也會玩</span>` : "") + `<span class="gIcon">${g.icon}</span><span class="gName">${g.name}</span><span class="gDesc">${g.desc}</span><span class="gBest">${best ? '最高分 ' + best : '還沒玩過'}</span>`;
+    b.innerHTML = (g.tilt ? `<span class="gKid gTilt">📱 手機體感</span>` : g.kid ? `<span class="gKid">寶寶也會玩</span>` : "") + `<span class="gIcon">${g.icon}</span><span class="gName">${g.name}</span><span class="gDesc">${g.desc}</span><span class="gBest">${locked ? '🔒 解鎖後可以玩' : best ? '最高分 ' + best : '還沒玩過'}</span>`;
     b.onclick = () => { Sfx.play('click'); App.startGame(g); };
     box.appendChild(b);
   });
@@ -449,6 +461,7 @@ if (NATIVE) document.documentElement.classList.add('native');
 function backButton() {
   const vis = id => $(id) && !$(id).classList.contains('hidden'), st = App.state;
   if (vis('gate')) return $('gateNo').click(), true;
+  if (vis('buyBox')) return $('buyNo').click(), true;
   if (vis('fbBox')) return $('fbCancel').click(), true;
   if (vis('installTip')) return $('installTip').classList.add('hidden'), true;
   if (st === 'play') return App.pause(), true;

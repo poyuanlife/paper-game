@@ -4,10 +4,10 @@
 //  - App 不連任何外部網站（兒童 App 規定）
 // 新增檔案時記得加進 SHELL，並把 VERSION 加一。
 'use strict';
-const VERSION = 'paper-v30';
+const VERSION = 'paper-v31';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
-  'js/store.js', 'js/stats.js', 'js/bgm.js', 'js/cutout.js', 'js/puppet.js', 'js/pet.js', 'js/main.js', 'js/feedback.js', 'js/kidkit.js', 'js/music.js', 'js/tilt.js', 'js/maker.js',
+  'js/store.js', 'js/stats.js', 'js/bgm.js', 'js/cutout.js', 'js/puppet.js', 'js/pet.js', 'js/main.js', 'js/unlock.js', 'js/feedback.js', 'js/kidkit.js', 'js/music.js', 'js/tilt.js', 'js/maker.js',
   'js/games/runner.js', 'js/games/catch.js', 'js/games/fly.js', 'js/games/boxing.js',
   'js/games/stack.js', 'js/games/launch.js', 'js/games/dance.js', 'js/games/bubble.js', 'js/games/peek.js', 'js/games/memory.js',
   'js/games/balloon.js', 'js/games/count.js', 'js/games/piano.js', 'js/games/fishing.js', 'js/games/garden.js', 'js/games/dots.js', 'js/games/coloring.js', 'js/games/puzzle.js', 'js/games/feed.js', 'js/games/shapes.js',
@@ -18,7 +18,7 @@ const SHELL = [
   'sounds/piano_60.mp3', 'sounds/piano_72.mp3', 'sounds/xylo_84.mp3', 'sounds/xylo_91.mp3', 'sounds/guitar_60.mp3', 'sounds/guitar_72.mp3',
   'sounds/violin_60.mp3', 'sounds/violin_72.mp3', 'sounds/ocarina_72.mp3', 'sounds/ocarina_84.mp3', 'sounds/glock_91.mp3', 'sounds/glock_96.mp3',
   'sounds/trumpet_60.mp3', 'sounds/trumpet_72.mp3', 'sounds/bottle_72.mp3', 'sounds/bottle_84.mp3', 'sounds/accordion_60.mp3', 'sounds/accordion_72.mp3', 'sounds/harp_60.mp3', 'sounds/harp_72.mp3', 'sounds/harp_84.mp3', 'sounds/musicbox_72.mp3', 'sounds/musicbox_84.mp3', 'sounds/cello_48.mp3', 'sounds/cello_60.mp3', 'sounds/choir_60.mp3', 'sounds/choir_72.mp3', 'sounds/fx_bird.mp3', 'sounds/fx_sea.mp3', 'sounds/fx_phone.mp3', 'sounds/fx_heli.mp3', 'sounds/fx_clap.mp3',
-  'fonts/NotoSansTC.woff2', 'fonts/NotoSansJP.woff2', 'privacy.html',
+  'fonts/NotoSansTC.woff2', 'fonts/NotoSansJP.woff2', 'privacy.html', 'licenses.html',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
 ];
 
