@@ -23,12 +23,15 @@ function resize() {
 }
 
 // ---- 輸入 ----
-const Input = { down: false, x: 0, y: 0, keys: {} };
+// 多指觸控：ptrs 記住每一根還按著的手指（id → 位置）；id = 最後按下的那根手指（App.tap 時可以記下來，之後用 Input.ptrs.has(id) 判斷放開了沒）
+const Input = { down: false, x: 0, y: 0, keys: {}, ptrs: new Map(), id: null };
 const toView = e => ({ x: e.clientX / V.k, y: e.clientY / V.k });
-cv.addEventListener('pointerdown', e => { e.preventDefault(); Sfx.unlock(); const p = toView(e); Object.assign(Input, p, { down: true }); App.tap(p.x, p.y); });
-addEventListener('pointermove', e => { const p = toView(e); Input.x = p.x; Input.y = p.y; });
-addEventListener('pointerup', () => { Input.down = false; });
-addEventListener('pointercancel', () => { Input.down = false; });
+cv.addEventListener('pointerdown', e => { e.preventDefault(); Sfx.unlock(); const p = toView(e); Input.ptrs.set(e.pointerId, p); Input.id = e.pointerId; Object.assign(Input, p, { down: true }); App.tap(p.x, p.y); });
+addEventListener('pointermove', e => { const p = toView(e); if (Input.ptrs.has(e.pointerId)) Input.ptrs.set(e.pointerId, p); Input.x = p.x; Input.y = p.y; });
+const ptrUp = e => { Input.ptrs.delete(e.pointerId); Input.down = Input.ptrs.size > 0; };
+addEventListener('pointerup', ptrUp);
+addEventListener('pointercancel', ptrUp);
+addEventListener('blur', () => { Input.ptrs.clear(); Input.down = false; });
 addEventListener('keydown', e => {
   const k = e.key === ' ' ? 'space' : e.key.toLowerCase();
   if (['space', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();

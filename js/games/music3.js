@@ -4,15 +4,15 @@
 // 兒歌 → 第幾個鍵（依音名，Do = 0；低音 Sol 也算 Sol）
 function musicDegree(m, n) { const pc = ((m % 12) + 12) % 12, k = [0, 2, 4, 5, 7, 9, 11].indexOf(pc); if (m >= 72 && pc === 0 && n > 7) return 7; return Math.min(k < 0 ? 0 : k, n - 1); }
 // 寶寶的兩個大按鈕：跟著彈 / 自由彈
-function musicModeBtns() {
-  const w = Math.min(320, V.W - 60), wide = V.W > V.H * 1.15;
-  return [{ x: V.W / 2, y: V.H * (wide ? 0.42 : 0.4), w, h: 84 }, { x: V.W / 2, y: V.H * (wide ? 0.42 : 0.4) + 104, w, h: 84 }];
+function musicModeBtns(n = 2) {
+  const w = Math.min(320, V.W - 60), wide = V.W > V.H * 1.15, gap = n > 2 ? (wide ? 88 : 100) : 104, h = n > 2 && wide ? 74 : 84;
+  const y0 = V.H * (wide ? (n > 2 ? 0.36 : 0.42) : (n > 2 ? 0.34 : 0.4));
+  return Array.from({ length: n }, (_, i) => ({ x: V.W / 2, y: y0 + i * gap, w, h }));
 }
 function musicDrawModeMenu(c, t, labels) {
-  const B = musicModeBtns();
-  Kid.text(c, '要怎麼玩？', V.W / 2, B[0].y - 90, 36, '#e0573c');
-  Kid.button(c, B[0], labels[0], '#ff8a3d', { size: 30, pop: Math.abs(Math.sin(t * 3)) * 0.1 });
-  Kid.button(c, B[1], labels[1], '#45ad4a', { size: 30 });
+  const B = musicModeBtns(labels.length), cols = labels.length > 2 ? ['#ff8a3d', '#e05a9a', '#45ad4a'] : ['#ff8a3d', '#45ad4a'];
+  Kid.text(c, '要怎麼玩？', V.W / 2, B[0].y - (labels.length > 2 ? 76 : 90), 36, '#e0573c');
+  B.forEach((r, i) => Kid.button(c, r, labels[i], cols[i], { size: 30, pop: i === 0 ? Math.abs(Math.sin(t * 3)) * 0.1 : 0 }));
 }
 
 // ---- 🎵 木琴叮叮咚 ----
@@ -183,63 +183,133 @@ registerGame({
 });
 
 // ---- 🎤 紙片人合唱團 ----
+// 三種玩法：跟著唱（記憶遊戲，第 3 回起有兩個人一起唱的合音題）、一起唱歌（每一小節按住發亮的人唱出和弦）、自由唱（好幾根手指一起按就是合音）
+const CHOIR_NAMES = ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'];
 registerGame({
   id: 'choir', music: true, name: '紙片人合唱團', icon: '🎤', color: '#ff7eb6', kid: true, noBgm: true,
-  desc: '合唱團先唱一段，你記住順序再點一次！',
-  howto: '選「跟著唱」：四個紙片人會一個一個唱，記住是誰唱，再照順序點他們。答對了下一次會多唱一個音，錯三次就結束。選「自由唱」：點紙片人就會唱，按住可以唱長長的音。',
+  desc: '四個紙片人一起唱出好聽的合音！記順序、唱和弦、自由唱都可以',
+  howto: '選「跟著唱」：紙片人會一個一個唱，記住順序再點他們；有時候是兩個人一起唱，就要兩個一起按。錯三次就結束。選「一起唱歌」：鋼琴彈兒歌，哪幾個人發亮就用好幾根手指一起按住他們，唱出合音。選「自由唱」：好幾根手指一起按，就是合唱。',
   SINGERS: [['Do', '#e8453c', 60], ['Mi', '#ffb020', 64], ['Sol', '#45ad4a', 67], ['Do', '#3f8fe0', 72]],
   start() {
     this.t = 0; this.score = 0; this.over = false; this.overText = ''; this.mode = 'menu';
-    this.sing = [0, 0, 0, 0]; this.R = Music.rec(); this.played = 0; this.lives = 3; this.held = null;
-    this.seq = []; this.inp = 0; this.phase = 'idle'; this.showT = 0; this.showI = 0; this.waitT = 0; this.round = 0;
-
-    Music.load('choir');
+    this.sing = [0, 0, 0, 0]; this.R = Music.rec(); this.played = 0; this.lives = 3; this.helds = [];
+    this.seq = []; this.inp = 0; this.got = []; this.phase = 'idle'; this.showT = 0; this.showI = 0; this.waitT = 0; this.round = 0;
+    this.pitch = this.SINGERS.map(s => s[2]); this.S = null;
+    Music.load('choir'); Music.load('piano');
   },
   pos(i) {
     const wide = V.W > V.H * 1.15, gap = Math.min(wide ? 220 : 128, (V.W - 20) / 4), h = Math.min(wide ? V.H * 0.48 : V.H * 0.3, gap * 2.1, 300);
     return { x: V.W / 2 + (i - 1.5) * gap, y: wide ? V.H * 0.88 : V.H * 0.8, h, w: gap };
   },
   at(x, y) { for (let i = 0; i < 4; i++) { const p = this.pos(i); if (Math.abs(x - p.x) < p.w / 2 && y > p.y - p.h * 1.05 && y < p.y + 30) return i; } return -1; },
-  newRound() { this.round++; this.seq.push(Math.floor(Math.random() * 4)); this.inp = 0; this.phase = 'show'; this.showI = 0; this.showT = -0.6; },
-  voice(i, dur) { const h = Music.sing(this.SINGERS[i][2], { dur }); this.sing[i] = Math.max(this.sing[i], dur || 0.4); return h; },
+  label(i) { const m = this.pitch[i], k = [0, 2, 4, 5, 7, 9, 11].indexOf(((m % 12) + 12) % 12); return k >= 0 ? CHOIR_NAMES[k] : this.SINGERS[i][0]; },
+  voice(i, dur) { const h = Music.sing(this.pitch[i], { dur }); this.sing[i] = Math.max(this.sing[i], dur || 0.4); return h; },
   tap(x, y) {
-    if (this.mode === 'menu') { const B = musicModeBtns(); if (Kid.hit(B[0], x, y, 4)) { this.mode = 'game'; Kid.say('仔細聽，誰在唱？'); this.waitT = 1.6; } else if (Kid.hit(B[1], x, y, 4)) this.mode = 'free'; return; }
-    if (this.mode === 'free') {
-      const b = Music.freeBarTap(this.R, x, y); if (b === 'done') { this.score = Math.min(999, this.played); this.overText = `唱了 ${this.played} 個音！`; this.over = true; return; } if (b) return;
-      const i = this.at(x, y); if (i < 0) return;
-      if (this.held) this.held.h.stop();
-      this.held = { i, h: Music.sing(this.SINGERS[i][2]), t: Music.clock(), ev: { m: i, d: 0.4 } }; this.R.add(this.held.ev); this.played++;
+    if (this.mode === 'menu') {
+      const B = musicModeBtns(3);
+      if (Kid.hit(B[0], x, y, 4)) { this.mode = 'game'; Kid.say('仔細聽，誰在唱？'); this.waitT = 1.6; }
+      else if (Kid.hit(B[1], x, y, 4)) this.startSong();
+      else if (Kid.hit(B[2], x, y, 4)) this.mode = 'free';
       return;
     }
-    const i = this.at(x, y); if (i >= 0) this.answer(i);
+    if (this.mode === 'free') {
+      const b = Music.freeBarTap(this.R, x, y); if (b === 'done') { this.stopAll(); this.score = Math.min(999, this.played); this.overText = `唱了 ${this.played} 個音！`; this.over = true; return; } if (b) return;
+    }
+    const i = this.at(x, y); if (i < 0) return;
+    if (this.mode === 'game') this.answer(i); else this.hold(i, { id: Input.id });
   },
-  key(k) { const i = ['a', 's', 'd', 'f'].indexOf(k); if (i < 0) return; if (this.mode === 'game') this.answer(i); },
+  key(k) {
+    const i = ['a', 's', 'd', 'f'].indexOf(k); if (i < 0) return;
+    if (this.mode === 'game') this.answer(i); else if (this.mode === 'free' || this.mode === 'song') this.hold(i, { key: k });
+  },
+  // 按住唱：每個人各自唱，誰的手指（或按鍵）放開誰才停 → 好幾根手指一起按就是合音
+  hold(i, by) {
+    if (this.helds.some(h => h.i === i)) return;
+    const H = Object.assign({ i, h: Music.sing(this.pitch[i]), m: this.pitch[i], t: Music.clock(), ev: { m: i, d: 0.4 } }, by);
+    this.helds.push(H); this.played++; if (this.mode === 'free') this.R.add(H.ev);
+  },
+  stopAll() { for (const H of this.helds) H.h.stop(); this.helds = []; },
+  onLeave() { this.stopAll(); },
+  // ---- 跟著唱：記憶遊戲；第 3 回起新加的音有時是兩個人一起唱（合音題） ----
+  newRound() {
+    this.round++;
+    const a = Math.floor(Math.random() * 4);
+    if (this.round >= 3 && Math.random() < 0.45) { let b = Math.floor(Math.random() * 3); if (b >= a) b++; this.seq.push([a, b].sort()); } else this.seq.push([a]);
+    this.inp = 0; this.got = []; this.phase = 'show'; this.showI = 0; this.showT = -0.6;
+  },
   answer(i) {
     if (this.phase !== 'input') return;
     this.voice(i, 0.45);
-    if (i === this.seq[this.inp]) {
-      this.inp++;
-      if (this.inp >= this.seq.length) { this.score += this.seq.length * 10; this.phase = 'ok'; this.waitT = 1.3; Sfx.play('ding'); FX.text(V.W / 2, V.H * 0.3, '答對了！', '#45ad4a', 40); }
+    const need = this.seq[this.inp];
+    if (need.includes(i)) {
+      if (!this.got.includes(i)) this.got.push(i);
+      if (this.got.length < need.length) return;   // 合音題：要兩個都按到
+      if (need.length > 1) { need.forEach(j => this.voice(j, 0.6)); FX.text(V.W / 2, V.H * 0.38, '好聽的合音！', '#ff7eb6', 32); }
+      this.inp++; this.got = [];
+      if (this.inp >= this.seq.length) { this.score += this.seq.reduce((s, st) => s + st.length * 10, 0); this.phase = 'ok'; this.waitT = 1.3; Sfx.play('ding'); FX.text(V.W / 2, V.H * 0.3, '答對了！', '#45ad4a', 40); }
     } else {
       this.lives--; Sfx.play('nope'); FX.text(V.W / 2, V.H * 0.3, '再聽一次', '#e8453c', 36);
       if (this.lives <= 0) { this.overText = `最長記住 ${this.seq.length - 1} 個音！`; this.phase = 'end'; this.waitT = 1.2; return; }
-      this.phase = 'show'; this.showI = 0; this.showT = -0.8; this.inp = 0;
+      this.phase = 'show'; this.showI = 0; this.showT = -0.8; this.inp = 0; this.got = [];
     }
+  },
+  // ---- 一起唱歌：鋼琴彈旋律，每一小節有幾個人發亮，按住他們唱出和弦 ----
+  startSong() {
+    this.mode = 'song'; Sfx.unlock();
+    const S = Music.song(pick(['twinkle', 'lamb', 'bee', 'joy', 'bridge'])); this.S = S;
+    this.B = 60 / (S.bpm * 0.8); this.bar = -1; this.good = 0; this.barHeld = [0, 0, 0, 0];
+    // 每一小節要唱的人：大多兩個，偶爾三個、四個（最後一小節大家一起唱）
+    this.lit = S.chords.map((_, k) => { if (k === S.bars - 1) return [0, 1, 2, 3]; const r = Math.random(); return r < 0.55 ? Kid.shuffle([0, 1, 2, 3]).slice(0, 2).sort() : r < 0.85 ? Kid.shuffle([0, 1, 2, 3]).slice(0, 3).sort() : [0, 2]; });
+    this.ev = []; S.notes.forEach(n => this.ev.push({ t: n.beat * this.B, m: n.m + 12, d: n.len * this.B }));
+    this.lead = 4 * this.B; this.t0 = Music.clock() + 0.4; this.evI = 0; this.ticks = 0;
+    this.setChord(0);
+    Kid.say(`一起來唱${S.name}`);
+  },
+  chordPitch(k) {
+    const [root, pcs] = this.S.chords[Math.min(k, this.S.bars - 1)], third = (pcs[1] - pcs[0] + 12) % 12;
+    let base = 60 + root; if (base > 64) base -= 12;
+    return [base, base + third, base + 7, base + 12];
+  },
+  setChord(k) { this.pitch = this.chordPitch(k); for (const H of this.helds) { if (H.m !== this.pitch[H.i]) { H.h.bend(this.pitch[H.i]); H.m = this.pitch[H.i]; } } },
+  songUpdate(dt) {
+    const now = Music.clock(), cur = now - this.t0;
+    // 先數一小節
+    while (this.ticks < 4 && this.t0 + this.ticks * this.B < now + 0.15) { Music.drum('hat', { at: this.t0 + this.ticks * this.B, vol: this.ticks ? 0.8 : 1.2 }); this.ticks++; }
+    while (this.evI < this.ev.length && this.ev[this.evI].t + this.lead < cur + 0.2) { const e = this.ev[this.evI++], at = this.t0 + this.lead + e.t; if (at < now - 0.05) continue; Music.note('piano', e.m, { at, vol: 0.6 }); }
+    const songT = cur - this.lead, bar = Math.floor(songT / (4 * this.B));
+    if (songT < 0) return;
+    if (bar !== this.bar) {
+      if (this.bar >= 0) this.judgeBar(this.bar);
+      this.bar = bar; this.barHeld = [0, 0, 0, 0];
+      if (bar >= this.S.bars) { this.stopAll(); this.score += this.good * 5; this.overText = `合音成功 ${this.good} / ${this.S.bars} 小節！`; this.over = true; return; }
+      this.setChord(bar);
+      const [root] = this.S.chords[bar]; Music.drum('bass', { m: 36 + root, dur: this.B * 3.6, vol: 0.6 });
+    }
+    const L = this.lit[bar];
+    for (const H of this.helds) if (L.includes(H.i)) { this.barHeld[H.i] += dt; this.score += Math.round(dt * 30); }
+  },
+  judgeBar(k) {
+    const L = this.lit[k], need = 4 * this.B * 0.6;
+    if (L.every(i => this.barHeld[i] >= need)) { this.good++; this.score += 20 * L.length; FX.text(V.W / 2, V.H * 0.36, L.length >= 3 ? '好棒的和弦！' : '好聽的合音！', '#ff7eb6', 32); }
   },
   update(dt) {
     this.t += dt;
     for (let i = 0; i < 4; i++) this.sing[i] = Math.max(0, this.sing[i] - dt);
-    if (this.mode === 'free') {
-      if (this.held) { this.sing[this.held.i] = 0.1; if (!Input.down) { this.held.h.stop(); this.held.ev.d = Math.max(0.15, Music.clock() - this.held.t); this.held = null; } }
-      this.R.step(e => this.voice(e.m, e.d || 0.4));
+    if (this.mode === 'free' || this.mode === 'song') {
+      for (const H of this.helds) {
+        this.sing[H.i] = 0.1;
+        if (H.key ? !Input.keys[H.key] : !Input.ptrs.has(H.id)) { H.h.stop(); H.ev.d = Math.max(0.15, Music.clock() - H.t); H.dead = true; }
+      }
+      this.helds = this.helds.filter(H => !H.dead);
+      if (this.mode === 'free') this.R.step(e => this.voice(e.m, e.d || 0.4)); else this.songUpdate(dt);
       return;
     }
     if (this.mode !== 'game') return;
     if (this.waitT > 0) { this.waitT -= dt; if (this.waitT <= 0) { if (this.phase === 'end') { this.over = true; return; } this.newRound(); } return; }
     if (this.phase === 'show') {
-      const gap = Math.max(0.42, 0.75 - this.seq.length * 0.03);
+      const gap = Math.max(0.5, 0.8 - this.seq.length * 0.03);
       this.showT += dt;
-      if (this.showT >= 0) { if (this.showI < this.seq.length) { this.voice(this.seq[this.showI], gap * 0.85); this.showI++; this.showT -= gap; } else if (this.showT > 0.2) this.phase = 'input'; }
+      if (this.showT >= 0) { if (this.showI < this.seq.length) { this.seq[this.showI].forEach(i => this.voice(i, gap * 0.85)); this.showI++; this.showT -= gap; } else if (this.showT > 0.2) this.phase = 'input'; }
     }
   },
   draw(c) {
@@ -247,25 +317,49 @@ registerGame({
     // 合唱台
     const wide = V.W > V.H * 1.15, p0 = this.pos(0);
     Paper.rect(c, 10, p0.y - 4, V.W - 20, 40, '#8a5a32', 10, { border: 4 });
-    if (this.mode === 'menu') { for (let i = 0; i < 4; i++) this.drawSinger(c, i); return musicDrawModeMenu(c, this.t, ['🎤 跟著唱', '🎨 自由唱']); }
-    for (let i = 0; i < 4; i++) this.drawSinger(c, i);
-    if (this.mode === 'free') { Music.drawFreeBar(c, this.R, this.t); Kid.text(c, '點紙片人，按住可以唱長音', V.W / 2, wide ? 100 : 170, 22, '#e0573c', 6); return; }
+    if (this.mode === 'menu') { for (let i = 0; i < 4; i++) this.drawSinger(c, i); return musicDrawModeMenu(c, this.t, ['🎤 跟著唱', '🎶 一起唱歌', '🎨 自由唱']); }
+    let lit = null, nextLit = null;
+    if (this.mode === 'song' && this.bar >= 0 && this.bar < this.S.bars) {
+      lit = this.lit[this.bar];
+      const beatIn = ((Music.clock() - this.t0 - this.lead) / this.B) % 4;
+      if (beatIn > 3 && this.bar + 1 < this.S.bars) nextLit = this.lit[this.bar + 1];   // 最後一拍先預告下一小節
+    } else if (this.mode === 'song' && this.bar < 0) nextLit = this.lit[0];
+    for (let i = 0; i < 4; i++) this.drawSinger(c, i, lit && lit.includes(i), nextLit && nextLit.includes(i));
+    if (this.mode === 'free') { Music.drawFreeBar(c, this.R, this.t); Kid.text(c, '好幾根手指一起按，就是合唱！', V.W / 2, wide ? 100 : 170, 22, '#e0573c', 6); return; }
+    if (this.mode === 'song') {
+      Kid.text(c, `🎶 ${this.S.name}`, V.W / 2, wide ? 40 : 118, 28, '#e0573c');
+      const msg = this.bar < 0 ? '準備…按住發亮的人' : lit ? (lit.length >= 3 ? `${lit.length} 個人一起唱！` : '按住發亮的人一起唱！') : '';
+      if (msg) Kid.text(c, msg, V.W / 2, wide ? 84 : 166, 24, '#e0573c', 6);
+      // 小節進度
+      const n = this.S.bars, w = Math.min(V.W - 60, n * 22), y = wide ? 118 : 204;
+      for (let k = 0; k < n; k++) { c.fillStyle = k < this.bar ? '#ff7eb6' : k === this.bar ? '#fff6a8' : 'rgba(255,255,255,0.35)'; c.beginPath(); c.arc(V.W / 2 - w / 2 + (k + 0.5) * w / n, y, 6, 0, Math.PI * 2); c.fill(); }
+      return;
+    }
+    const step = this.seq[this.inp], pair = this.phase === 'input' && step && step.length > 1;
     const msg = this.phase === 'show' ? '👂 仔細聽…' : this.phase === 'input' ? `輪到你了！（${this.inp} / ${this.seq.length}）` : '';
     if (msg) Kid.text(c, msg, V.W / 2, wide ? 60 : 130, 30, '#e0573c', 8);
+    if (this.phase === 'show' && this.seq.some(st => st.length > 1)) Kid.text(c, '👥 有兩個人一起唱的地方喔', V.W / 2, wide ? 140 : 214, 20, '#e0573c', 6);
+    if (pair && this.got.length) Kid.text(c, '還有一個人！', V.W / 2, wide ? 140 : 214, 22, '#ff7eb6', 6);
     for (let i = 0; i < 3; i++) Kid.emoji(c, i < this.lives ? '❤️' : '🤍', V.W / 2 + (i - 1) * 40, wide ? 105 : 178, 30);
   },
-  drawSinger(c, i) {
-    const p = this.pos(i), [nm, col] = this.SINGERS[i], s = this.sing[i] > 0, t = this.t + i * 0.7;
+  drawSinger(c, i, lit, next) {
+    const p = this.pos(i), col = this.SINGERS[i][1], s = this.sing[i] > 0, t = this.t + i * 0.7;
+    if (lit || next) { const g = c.createRadialGradient(p.x, p.y - p.h * 0.45, 10, p.x, p.y - p.h * 0.45, p.h * 0.6); g.addColorStop(0, lit ? 'rgba(255,246,168,0.75)' : 'rgba(255,246,168,0.35)'); g.addColorStop(1, 'rgba(255,246,168,0)'); c.fillStyle = g; c.fillRect(p.x - p.w / 2, p.y - p.h * 1.1, p.w, p.h * 1.2); }
     const pose = s ? { aL: 1.2, aLf: 1.3, aR: 1.2, aRf: 1.3, head: -0.15, sy: 1.04, dy: -0.02 } : { aL: 0.25 + 0.05 * Math.sin(t * 2), aR: 0.25, head: 0.05 * Math.sin(t * 1.5) };
     Puppet.draw(c, App.pup, p.x, p.y, p.h * 0.82, pose);
     const hd = musicHeadAt(p.x, p.y, p.h * 0.82);
     // 帽子（分辨是誰）
     Paper.shape(c, cc => { cc.moveTo(hd.x - p.h * 0.07, hd.y - p.h * 0.08); cc.lineTo(hd.x + p.h * 0.07, hd.y - p.h * 0.08); cc.lineTo(hd.x, hd.y - p.h * 0.24); cc.closePath(); }, col, { border: 3, blur: 3 });
     Paper.circle(c, p.x, p.y + 18, Math.min(26, p.w * 0.22), s ? '#fff6a8' : col, { border: 3, blur: 3 });
-    Kid.text(c, nm, p.x, p.y + 19, Math.min(18, p.w * 0.15), s ? col : '#fff', 0);
+    Kid.text(c, this.label(i), p.x, p.y + 19, Math.min(18, p.w * 0.15), s ? col : '#fff', 0);
+    if (lit && !s) Kid.emoji(c, '👇', hd.x, hd.y - p.h * 0.32 - Math.abs(Math.sin(this.t * 6)) * 10, Math.min(36, p.w * 0.3));
     if (s) for (let k = 0; k < 2; k++) { const q = (this.t * 1.5 + k / 2) % 1; c.globalAlpha = 1 - q; Kid.text(c, '♪', hd.x + (k ? 1 : -1) * p.h * 0.12 * (1 + q), hd.y - p.h * 0.2 - q * p.h * 0.25, p.h * 0.1, col, 4); c.globalAlpha = 1; }
   },
-  hud() { return this.mode === 'free' ? { L: `🎨 <b>${this.played}</b>`, R: this.R.on ? '● 錄音中' : '' } : { L: `<b>${this.score}</b> 分`, R: this.mode === 'game' ? `第 ${Math.max(1, this.round)} 回` : '' }; },
+  hud() {
+    if (this.mode === 'free') return { L: `🎨 <b>${this.played}</b>`, R: this.R.on ? '● 錄音中' : '' };
+    if (this.mode === 'song') return { L: `<b>${this.score}</b> 分`, R: this.S ? `第 ${clamp(this.bar + 1, 1, this.S.bars)} / ${this.S.bars} 小節` : '' };
+    return { L: `<b>${this.score}</b> 分`, R: this.mode === 'game' ? `第 ${Math.max(1, this.round)} 回` : '' };
+  },
 });
 
 // ---- 🎧 紙片人 DJ 編曲台 ----
