@@ -1677,7 +1677,7 @@ I18N.add({"紙片人遊樂園":"PaperMe Party",
 "{0} 挖到了！":"{0} found!",
 "失敗了：{0}":"Something went wrong: {0}",
 "打不開相機：{0}":"Can't open the camera: {0}"});
-I18N.add({ "@logo": "<span>Paper</span><span>Pals</span><small>Playground</small>" });
+I18N.add({ "@logo": "<span>Paper</span><span>Me</span><small>Party</small>" });
 // 200 款版本新增的句子
 I18N.add({"猜數字 1A2B":"Code Breaker 1A2B",
 "猜出 4 個不重複的數字密碼！A 是位置對，B 是數字對位置錯。":"Guess the secret 4-digit code with no repeats! A = right spot, B = right digit, wrong spot.",
@@ -1971,3 +1971,4 @@ I18N.add({"四個紙片人一起唱出好聽的合音！記順序、唱和弦、
 
 // 2026-12-04：解鎖與購買
 I18N.add({"📄 授權與素材來源": "📄 Licenses & credits", "🔓 解鎖全部遊戲": "🔓 Unlock all games", "一次購買，永久可以玩。沒有廣告、沒有訂閱。": "Buy once, play forever. No ads, no subscription.", "👨‍👩‍👧 請大人購買": "👨‍👩‍👧 Ask a grown-up to buy", "先不要": "Not now", "已經買過了？恢復購買": "Already bought? Restore purchase", "<span>🎁 免費可以玩 {0} 款</span><b>🔓 解鎖全部 {1} 款</b>": "<span>🎁 {0} free games</span><b>🔓 Unlock all {1}</b>", "🔒 解鎖後可以玩": "🔒 Unlock to play", "這是測試用的網頁版，請輸入密碼：": "This is a test web version. Please enter the password:", "進入": "Enter", "密碼": "Password", "密碼不對，請再試一次": "Wrong password, please try again", "謝謝！全部遊戲都解鎖了 🎉": "Thank you! All games are unlocked 🎉", "免費可以玩 {0} 款。解鎖之後，全部 {1} 款遊戲都能玩！": "{0} games are free. Unlock to play all {1} games!", "價格：{0}": "Price: {0}", "價格讀取中…": "Loading price…", "現在連不上 Google Play，請連上網路再試一次。": "Can't reach Google Play right now. Please connect to the internet and try again.", "購買之前，請大人回答：": "Before buying, a grown-up please answer:", "這台裝置不能購買。": "Purchases aren't available on this device.", "正在開啟 Google Play…": "Opening Google Play…", "付款處理中。完成之後會自動解鎖。": "Payment is pending. Games will unlock automatically when it's done.", "購買沒有完成，請稍後再試。": "The purchase didn't go through. Please try again later.", "正在確認…": "Checking…", "找到了！全部遊戲都解鎖了 🎉": "Found it! All games are unlocked 🎉", "這個 Google 帳號還沒有買過。": "This Google account hasn't bought it yet."});
+I18N.add({"寶寶也會玩":"Little kids can play"});
