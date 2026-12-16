@@ -13,3 +13,6 @@ android/keystore.properties
 # Cloudflare 統計小程式的暫存
 analytics/.wrangler/
 上架/
+
+# 給 Claude 看的專案說明（含私人資料，不上傳）
+CLAUDE.md

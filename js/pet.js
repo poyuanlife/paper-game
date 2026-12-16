@@ -167,7 +167,7 @@ const PetPuppet = (() => {
     ctx.save(); if (opt.alpha != null) ctx.globalAlpha = opt.alpha; scene(1); ctx.restore();
   }
 
-  // 頭、身體的位置（部位圖片座標），給揍揍紙片人判斷打到哪裡、貼 OK 繃用
+  // 頭、身體的位置（部位圖片座標），（原本給揍揍紙片人用，2026-12-16 起拳擊遊戲改打卡通對手，不再用到）
   function anchors(pup) {
     const J = pup.J, L = dist(J.neck, J.tailB);
     return { head: J.head, headR: Math.max(dist(J.neck, J.head) * 1.1, L * 0.22), body: { x: (J.sh.x + J.hip.x) / 2, y: (J.sh.y + J.hip.y) / 2 }, bodyRx: L * 0.45, bodyRy: L * 0.2 };

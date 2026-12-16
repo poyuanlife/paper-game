@@ -232,6 +232,10 @@ button.fbBtn:disabled:not(.on) { opacity: 0.4; cursor: default; }
 .buyPrice { font-size: 24px; font-weight: 900; color: #e0573c; margin: 4px 0 10px; min-height: 1.2em; }
 .buyMsg { min-height: 1.3em; font-weight: 800; margin: 8px 0 0; }
 .buyMsg.ok { color: #2a7a33; } .buyMsg.err { color: #c0392b; }
+#buyCode { display: block; margin: 0 auto; }
+#codeOk { min-height: 46px; padding: 6px 18px; }
+.codeRow { display: flex; gap: 8px; justify-content: center; align-items: center; margin-top: 6px; }
+#codeIn { width: 11em; font: 800 20px/1.2 inherit; text-align: center; text-transform: uppercase; letter-spacing: 1px; padding: 8px; border: 3px solid #d9c9a8; border-radius: 12px; background: #fff; color: #4a3520; user-select: text; -webkit-user-select: text; }
 .webGate { z-index: 100; background: #fdf3df; }
 .webGate .panel { margin: auto; }
 .wgTitle { font-size: 30px; color: #e0573c; margin: 4px 0 8px; }
