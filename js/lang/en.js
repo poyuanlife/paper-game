@@ -703,7 +703,7 @@ I18N.add({"紙片人遊樂園":"PaperMe Party",
 "拖到正確的桶子 ↓":"Drag to the right bin ↓",
 "照顧小貓":"Kitty Care",
 "小貓肚子餓、想玩、想睡覺…看牠想要什麼，點對的東西！":"Kitty is hungry, wants to play, wants to sleep… see what it wants and tap the right thing!",
-"小貓頭上會冒出泡泡告訴你牠想要什麼：🍗 肚子餓、💩 髒髒、🎾 想玩、💤 想睡覺。點下面對的東西照顧牠（🐟 小魚、🧽 洗澡、🧶 毛線球、🛏️ 小床）！照顧 12 次，越快分數越高。":"A bubble above kitty shows what it wants: 🍗 hungry, 💩 dirty, 🎾 wants to play, 💤 sleepy. Tap the right thing below to take care of it (🐟 fish, 🧽 bath, 🧶 yarn ball, 🛏️ little bed)! Help it 12 times; faster scores higher.",
+"小貓頭上會冒出泡泡告訴你牠想要什麼：🍗 肚子餓、🐾 髒髒、🎾 想玩、💤 想睡覺。點下面對的東西照顧牠（🐟 小魚、🧽 洗澡、🧶 毛線球、🛏️ 小床）！照顧 12 次，越快分數越高。":"A bubble above kitty shows what it wants: 🍗 hungry, 🐾 dirty, 🎾 wants to play, 💤 sleepy. Tap the right thing below to take care of it (🐟 fish, 🧽 bath, 🧶 yarn ball, 🛏️ little bed)! Help it 12 times; faster scores higher.",
 "餓":"Hungry",
 "小貓肚子餓了":"Kitty is hungry",
 "髒":"Dirty",
@@ -1976,3 +1976,12 @@ I18N.add({"有兌換碼？": "Have a code?", "兌換碼": "Code", "輸入兌換�
 
 // 2026-12-16：揍揍紙片人改成拳擊不倒翁（不打紙片人，每回合換造型）
 I18N.add({"拳擊不倒翁": "Tumbler Boxing", "戴上拳擊手套，把各種不倒翁打飛出場外！": "Put on the boxing gloves and knock all kinds of tumblers out of the ring!", "點對手的頭或肚子出拳（鍵盤：空白鍵打頭、↓ 打肚子）。它舉手擋臉時就打肚子！每一回合會換一個新造型的對手，連打有加成，K.O. 一次多 100 分，限時 45 秒。": "Tap your opponent's head or tummy to punch (keyboard: Space for head, ↓ for tummy). When it covers its face, hit the tummy! Every round brings a new opponent with a different look. Combos give bonus points, each K.O. is +100, 45-second time limit.", "晃～晃～": "Wobble~ wobble~", "我不會倒的！": "I won't fall over!", "不倒翁": "Tumbler", "沙包": "Punching bag", "雪人": "Snowman", "南瓜": "Pumpkin", "機器人": "Robot","第 {0} 回合：{1}":"Round {0}: {1}"});
+
+// 2026-12-16：拳擊不倒翁改打沒有臉的東西
+I18N.add({"叮！": "Clang!", "打下面！": "Hit the bottom!", "積木塔": "Block tower", "雪球塔": "Snowball tower", "點目標的上面或下面出拳（鍵盤：空白鍵打上面、↓ 打下面）。上面蓋上鐵蓋的時候就打下面！每一回合會換一個新的目標，連打有加成，K.O. 一次多 100 分，限時 45 秒。": "Tap the top or bottom of the target to punch (keyboard: Space for top, ↓ for bottom). When the top gets a metal cap, hit the bottom! Every round brings a new target. Combos give bonus points, each K.O. is +100, 45-second time limit."});
+
+// 2026-12-17：敲敲地鼠改成點點地鼠（打招呼，不敲）
+I18N.add({"點點地鼠": "Hello Moles", "地鼠從洞裡探出頭來，快點一下跟牠打招呼！": "Moles are peeking out of their holes. Tap them quickly to say hello!", "地鼠會從洞裡跑出來，趁牠還沒躲回去點一下牠！金色地鼠分數多。小心 🐰 小兔子在睡覺，不要吵醒牠喔！限時 40 秒。": "Moles pop out of the holes; tap one before it hides again! Golden moles score more. Careful: the 🐰 bunny is sleeping, don't wake it up! 40-second time limit.", "噓～小兔子在睡覺": "Shh~ the bunny is sleeping", "跟好多地鼠打招呼了！": "You said hello to lots of moles!", "跟 {0} 隻地鼠打招呼了！": "You said hello to {0} moles!"});
+
+// 2026-12-17：內容分級用語調整
+I18N.add({"撞到炸彈了！": "Bumped into a bomb!", "被大魚追到了！": "Caught by a big fish!"});

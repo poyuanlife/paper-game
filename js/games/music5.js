@@ -10,9 +10,9 @@ function musicSongDots(c, name, total, pos, colorOf, wide) {
 }
 const musicIsWide = () => V.W > V.H * 1.15;
 
-// ---- 🍶 吹瓶子 ----
+// ---- 🌬️ 吹瓶子 ----
 registerGame({
-  id: 'bottles', music: true, name: '吹瓶子', icon: '🍶', color: '#2fa5c9', kid: true, noBgm: true,
+  id: 'bottles', music: true, name: '吹瓶子', icon: '🌬️', color: '#2fa5c9', kid: true, noBgm: true,
   desc: '對著瓶口吹，水越多聲音越高！',
   howto: '選「跟著吹」：哪個瓶子發亮就點哪個，吹出一首兒歌，吹完兩首就完成。選「自由吹」：點瓶子吹出聲音，按住可以吹長長的；手指按著瓶子上下拖，可以加水或倒水，水越多聲音越高。',
   PITCH: [72, 74, 76, 77, 79, 81, 83, 84],

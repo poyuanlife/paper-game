@@ -1,18 +1,21 @@
 'use strict';
-// 拳擊不倒翁（id 仍是 boxing，在免費區）：點哪裡就打哪裡（頭或肚子）。對手會被打扁、晃來晃去、貼星星貼紙，元氣用完就 K.O. 飛出場外。
-// 2026-12-16 為了內容分級拿到普遍級：被打的不再是紙片人或照片，改成卡通對手，每回合換一種造型（STYLES）。
-// 台詞不哭、不求饒、不喊痛，也沒有血條（兒童 App 規定）。
+// 拳擊不倒翁（id 仍是 boxing，在免費區）：點上面或下面出拳。目標會被打扁、晃來晃去、貼星星貼紙，耐打值用完就 K.O. 飛出場外。
+// 2026-12-16 為了內容分級拿到普遍級／ESRB E：被打的是「東西」——沒有臉、不會說話、沒有手（不是角色），每回合換一種（BOX_STYLES）。
+// 不要再加臉、表情、台詞或會喊痛的反應，不然問卷的暴力題就不能答「否」。
 const BOX_STYLES = [
-  { name: '不倒翁', body: { cy: -0.25, rx: 0.27, ry: 0.26 }, head: { cy: -0.6, r: 0.17 }, hand: '#e5484d',
+  { name: '不倒翁', body: { cy: -0.25, rx: 0.27, ry: 0.26 }, head: { cy: -0.6, r: 0.17 },
     drawBody(c, U) {
       Paper.shape(c, cc => cc.ellipse(0, -0.25 * U, 0.27 * U, 0.26 * U, 0, 0, Math.PI * 2), '#e5484d', { border: 5, blur: 6 });
       c.strokeStyle = '#ffd23f'; c.lineWidth = 0.014 * U; c.lineCap = 'round';
       for (const k of [-1, 1]) { c.beginPath(); c.arc(k * 0.1 * U, -0.16 * U, 0.07 * U, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); }
       Paper.circle(c, 0, -0.22 * U, 0.075 * U, '#ffd23f', { border: 3, shadow: false });
     },
-    drawHead(c, R) { Paper.circle(c, 0, 0, R * 1.15, '#e5484d', { border: 4, shadow: false }); Paper.circle(c, 0, R * 0.08, R * 0.86, '#ffe6cc', { border: 0, shadow: false }); },
-    face: 0.86 },
-  { name: '沙包', body: { cy: -0.28, rx: 0.19, ry: 0.28 }, head: { cy: -0.62, r: 0.16 }, hand: '#e0573c',
+    drawHead(c, R) {
+      Paper.circle(c, 0, 0, R, '#e5484d', { border: 4, shadow: false });
+      c.fillStyle = '#ffd23f'; c.fillRect(-R * 0.98, -R * 0.12, R * 1.96, R * 0.24);
+      Paper.star(c, 0, 0, R * 0.38, '#ffd23f', 0, { border: 3, shadow: false });
+    } },
+  { name: '沙包', body: { cy: -0.28, rx: 0.19, ry: 0.28 }, head: { cy: -0.62, r: 0.16 },
     drawBody(c, U) {
       Paper.rect(c, -0.19 * U, -0.56 * U, 0.38 * U, 0.56 * U, '#c48f5c', 0.12 * U, { border: 5, blur: 6 });
       c.fillStyle = '#e0573c'; c.fillRect(-0.19 * U, -0.33 * U, 0.38 * U, 0.05 * U);
@@ -23,61 +26,45 @@ const BOX_STYLES = [
     drawHead(c, R) {
       c.strokeStyle = '#8a8a8a'; c.lineWidth = R * 0.1; c.beginPath(); c.arc(0, -R * 1.18, R * 0.22, 0, Math.PI * 2); c.stroke();
       Paper.circle(c, 0, 0, R, '#d09a66', { border: 4, shadow: false });
-    },
-    face: 0.95 },
-  { name: '雪人', body: { cy: -0.25, rx: 0.25, ry: 0.25 }, head: { cy: -0.62, r: 0.16 }, hand: '#e0573c', nose: 'carrot',
+      c.fillStyle = '#e0573c'; c.fillRect(-R * 0.97, -R * 0.1, R * 1.94, R * 0.2);
+    } },
+  { name: '雪球塔', body: { cy: -0.25, rx: 0.25, ry: 0.25 }, head: { cy: -0.62, r: 0.16 },
     drawBody(c, U) {
       Paper.circle(c, 0, -0.25 * U, 0.25 * U, '#ffffff', { border: 5, blur: 6, edge: '#cfe0ee' });
-      c.fillStyle = '#3a3f55'; for (const y of [-0.34, -0.24, -0.14]) { c.beginPath(); c.arc(0, y * U, 0.022 * U, 0, Math.PI * 2); c.fill(); }
-      Paper.rect(c, -0.17 * U, -0.5 * U, 0.34 * U, 0.06 * U, '#e0573c', 0.03 * U, { border: 3, shadow: false });
-      Paper.rect(c, 0.06 * U, -0.47 * U, 0.06 * U, 0.15 * U, '#e0573c', 0.02 * U, { border: 3, shadow: false });
+      c.fillStyle = 'rgba(160,200,235,0.45)'; for (const [x, y, r] of [[-0.1, -0.3, 0.04], [0.08, -0.16, 0.03], [0.12, -0.36, 0.025]]) { c.beginPath(); c.arc(x * U, y * U, r * U, 0, Math.PI * 2); c.fill(); }
     },
     drawHead(c, R) {
       Paper.circle(c, 0, 0, R, '#ffffff', { border: 4, shadow: false, edge: '#cfe0ee' });
-      Paper.rect(c, -R * 0.62, -R * 1.65, R * 1.24, R * 0.9, '#333a4a', R * 0.1, { border: 3, shadow: false });
-      Paper.rect(c, -R * 0.95, -R * 0.85, R * 1.9, R * 0.2, '#333a4a', R * 0.1, { border: 3, shadow: false });
-    },
-    face: 1 },
-  { name: '南瓜', body: { cy: -0.24, rx: 0.23, ry: 0.24 }, head: { cy: -0.6, r: 0.18 }, hand: '#2f7d47',
+      Paper.shape(c, cc => { cc.moveTo(-R * 0.75, -R * 0.7); cc.lineTo(R * 0.75, -R * 0.7); cc.lineTo(R * 0.55, -R * 1.45); cc.lineTo(-R * 0.55, -R * 1.45); cc.closePath(); }, '#3f8fe0', { border: 3, shadow: false });
+    } },
+  { name: '南瓜', body: { cy: -0.22, rx: 0.25, ry: 0.22 }, head: { cy: -0.6, r: 0.18 },
     drawBody(c, U) {
-      Paper.shape(c, cc => cc.ellipse(0, -0.24 * U, 0.23 * U, 0.24 * U, 0, 0, Math.PI * 2), '#4f9e5a', { border: 5, blur: 6 });
-      c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 0.02 * U; for (const y of [-0.3, -0.2]) { c.beginPath(); c.moveTo(-0.2 * U, y * U); c.lineTo(0.2 * U, y * U); c.stroke(); }
+      Paper.rect(c, -0.25 * U, -0.44 * U, 0.5 * U, 0.44 * U, '#e8c25a', 0.04 * U, { border: 5, blur: 6 });
+      c.strokeStyle = 'rgba(150,110,30,0.6)'; c.lineWidth = 0.012 * U;
+      for (const y of [-0.32, -0.2, -0.08]) { c.beginPath(); c.moveTo(-0.22 * U, y * U); c.lineTo(0.22 * U, y * U); c.stroke(); }
+      c.fillStyle = '#b8862e'; c.fillRect(-0.25 * U, -0.27 * U, 0.5 * U, 0.03 * U);
     },
     drawHead(c, R) {
       Paper.rect(c, -R * 0.1, -R * 1.25, R * 0.2, R * 0.4, '#4f7a2a', R * 0.08, { border: 3, shadow: false });
       Paper.shape(c, cc => { cc.ellipse(-R * 0.45, 0, R * 0.65, R * 0.95, 0, 0, Math.PI * 2); cc.moveTo(R * 1.1, 0); cc.ellipse(R * 0.45, 0, R * 0.65, R * 0.95, 0, 0, Math.PI * 2); }, '#f08a24', { border: 4, shadow: false });
       Paper.shape(c, cc => cc.ellipse(0, 0, R * 0.6, R * 1.02, 0, 0, Math.PI * 2), '#f7a03c', { border: 0, shadow: false });
-    },
-    face: 0.9 },
-  { name: '機器人', body: { cy: -0.27, rx: 0.22, ry: 0.25 }, head: { cy: -0.64, r: 0.16 }, hand: '#6f8fb3',
+    } },
+  { name: '積木塔', body: { cy: -0.25, rx: 0.24, ry: 0.25 }, head: { cy: -0.66, r: 0.16 },
     drawBody(c, U) {
-      for (const x of [-0.13, 0.05]) Paper.rect(c, x * U, -0.06 * U, 0.08 * U, 0.06 * U, '#6f8fb3', 0.015 * U, { border: 3, shadow: false });
-      Paper.rect(c, -0.22 * U, -0.52 * U, 0.44 * U, 0.47 * U, '#8fb3d9', 0.06 * U, { border: 5, blur: 6 });
-      Paper.rect(c, -0.13 * U, -0.42 * U, 0.26 * U, 0.2 * U, '#e9f2fb', 0.03 * U, { border: 0, shadow: false });
-      [['#ff6b6b', -0.07], ['#ffd23f', 0], ['#5fc96b', 0.07]].forEach(([col, x]) => { c.fillStyle = col; c.beginPath(); c.arc(x * U, -0.32 * U, 0.025 * U, 0, Math.PI * 2); c.fill(); });
+      Paper.rect(c, -0.24 * U, -0.25 * U, 0.48 * U, 0.25 * U, '#3f8fe0', 0.03 * U, { border: 5, blur: 6 });
+      Paper.rect(c, -0.2 * U, -0.5 * U, 0.4 * U, 0.25 * U, '#45ad4a', 0.03 * U, { border: 5, shadow: false });
+      c.fillStyle = 'rgba(255,255,255,0.3)'; c.fillRect(-0.2 * U, -0.2 * U, 0.4 * U, 0.03 * U); c.fillRect(-0.16 * U, -0.45 * U, 0.32 * U, 0.03 * U);
     },
     drawHead(c, R) {
-      c.strokeStyle = '#6f8fb3'; c.lineWidth = R * 0.1; c.beginPath(); c.moveTo(0, -R * 0.9); c.lineTo(0, -R * 1.35); c.stroke();
-      Paper.circle(c, 0, -R * 1.4, R * 0.16, '#ff6b6b', { border: 3, shadow: false });
-      for (const k of [-1, 1]) Paper.rect(c, k > 0 ? R * 0.95 : -R * 1.2, -R * 0.3, R * 0.25, R * 0.6, '#6f8fb3', R * 0.08, { border: 3, shadow: false });
-      Paper.rect(c, -R, -R * 0.9, R * 2, R * 1.8, '#a9c4e0', R * 0.35, { border: 4, shadow: false });
-    },
-    face: 0.95 },
+      Paper.rect(c, -R, -R, R * 2, R * 2, '#ffd23f', R * 0.18, { border: 4, shadow: false });
+      Paper.star(c, 0, 0, R * 0.55, '#e0573c', 0, { border: 3, shadow: false });
+    } },
 ];
 registerGame({
   id: 'boxing', name: '拳擊不倒翁', icon: '🥊', color: '#d94b4b',
   desc: '戴上拳擊手套，把各種不倒翁打飛出場外！',
-  howto: '點對手的頭或肚子出拳（鍵盤：空白鍵打頭、↓ 打肚子）。它舉手擋臉時就打肚子！每一回合會換一個新造型的對手，連打有加成，K.O. 一次多 100 分，限時 45 秒。',
+  howto: '點目標的上面或下面出拳（鍵盤：空白鍵打上面、↓ 打下面）。上面蓋上鐵蓋的時候就打下面！每一回合會換一個新的目標，連打有加成，K.O. 一次多 100 分，限時 45 秒。',
   TIME: 45,
-  LINES: {
-    hit: ['哎喲！', '手套好軟喔～', '嘿！偷襲！', '哇～', '晃～晃～', '你來真的？', '好快的拳！', '眼冒金星了～', '不算不算！', '嚇我一跳！', '我不會倒的！', '有話好說！'],
-    body: ['噗！', '肚子好癢～', '哈哈好癢！', '咕嚕～'],
-    dodge: ['打不到～', '嘿嘿！', '太慢了！', '閃！'],
-    guard: ['擋住了！', '沒用的～', '鐵壁防禦！'],
-    enter: ['我不服！再來！', '剛剛是意外！', '這次不會輸！', '我還沒認真！'],
-    taunt: ['來啊～', '就這樣？', '打我啊～', '你是不是在發呆？'],
-    ko: ['我會回來的～～', '飛～～～', '下次再比～'],
-  },
 
   start() {
     this.t = 0; this.left = this.TIME; this.score = 0; this.round = 1; this.kos = 0; this.over = false; this.overText = '時間到！';
@@ -98,7 +85,7 @@ registerGame({
   get floor() { return V.H * 0.9; },
   get PH() { return Math.min(V.H * 0.6, V.W * 0.95); },
   get px() { return V.W / 2 + Math.sin(this.t * this.swaySp) * this.swayR + this.sp.dodge; },
-  say(kind, force) { if (!force && this.bubble && this.bubble.t < 0.9) return; this.bubble = { s: pick(this.LINES[kind]), t: 0 }; },
+  say() {},   // 目標是東西、不會說話（保留空函式，原本呼叫的地方不用改）
 
   get U() { return this.PH * 1.15; },   // 對手造型的單位長度（造型座標以腳底為原點、往上是負的）
   // 頭、身體在畫面上的位置（hx、bx 相對對手中心；不管旋轉）
@@ -138,8 +125,8 @@ registerGame({
     if (p.dodged) { Sfx.play('whiff'); FX.text(p.x, p.y - 40, 'MISS', '#888', 34); this.say('dodge', true); this.combo = 0; return; }
     if (!p.part) { Sfx.play('whiff'); this.combo = 0; return; }
     if (p.part === 'head' && this.guard > 0) {
-      Sfx.play('block'); sp.rotV += dir * 1.5; FX.text(p.x, p.y - 40, '擋住！', '#4d6bd9', 34); this.say('guard');
-      if (!this.hintGuard) { this.hintGuard = true; const z = this.zones(); FX.text(this.px + z.bx, z.by + z.bodyRy, '打肚子！', '#e0573c', 40); }
+      Sfx.play('block'); sp.rotV += dir * 1.5; FX.text(p.x, p.y - 40, '叮！', '#4d6bd9', 34); this.say('guard');
+      if (!this.hintGuard) { this.hintGuard = true; const z = this.zones(); FX.text(this.px + z.bx, z.by + z.bodyRy, '打下面！', '#e0573c', 40); }
       this.combo = 0; return;
     }
     this.combo = this.t - this.lastHit < 0.8 ? this.combo + 1 : 1; this.lastHit = this.t;
@@ -248,19 +235,7 @@ registerGame({
     c.restore();
   },
 
-  drawBubble(c, x, y) {
-    const b = this.bubble; if (!b) return;
-    const pop = Math.min(1, b.t * 8), a = Math.min(1, (1.6 - b.t) * 4);
-    c.save(); c.globalAlpha = a; c.font = '900 28px "Noto Sans TC", system-ui, sans-serif';
-    const w = c.measureText(b.s).width + 34, h = 54, bx = clamp(x, 10, V.W - w - 10), by = y - h;
-    c.translate(bx + w / 2, by + h / 2); c.scale(pop, pop); c.translate(-(bx + w / 2), -(by + h / 2));
-    Paper.shape(c, cc => { Paper.rrect(cc, bx, by, w, h, 18); cc.moveTo(bx + 24, by + h - 2); cc.lineTo(bx + 4, by + h + 24); cc.lineTo(bx + 48, by + h - 2); }, '#fffdf5', { border: 0 });
-    c.strokeStyle = '#4a3520'; c.lineWidth = 3; c.lineJoin = 'round'; c.beginPath(); Paper.rrect(c, bx, by, w, h, 18); c.stroke();
-    c.fillStyle = '#4a3520'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(b.s, bx + w / 2, by + h / 2 + 1);
-    c.restore();
-  },
-
-  // 卡通對手（造型座標：腳底為原點，往上是負的，單位 U）
+  // 目標（造型座標：腳底為原點，往上是負的，單位 U）
   drawFoe(c, x, y, rot, sx, sy, pivot, mood, bob) {
     const S = this.sty, U = this.U, sp = this.sp, t = this.t, R = S.head.r * U, B = S.body;
     c.save(); c.translate(x, y + pivot * U); c.rotate(rot); c.scale(sx, sy); c.translate(0, -pivot * U);
@@ -269,18 +244,15 @@ registerGame({
     // 頭：繞脖子歪、被打扁
     c.save(); c.translate(0, S.head.cy * U + R); c.rotate(sp.head * 0.5); c.translate(0, -R); c.scale(sp.hsx, 2 - sp.hsx);
     S.drawHead(c, R);
-    this.drawFace(c, R * S.face, mood, S.nose);
     this.drawStickers(c, 'head', 0, 0, R, R, U);
     c.restore();
-    // 兩隻小拳頭
-    const sh = B.cy - B.ry * 0.35, fl = this.flail * 4;
-    for (const k of [-1, 1]) {
-      let hx = k * (B.rx + 0.05), hy = B.cy - 0.02 - bob * 0.02;
-      if (mood === 'guard') { hx = k * 0.08; hy = S.head.cy + 0.04; }
-      else if (mood === 'hit' || mood === 'ko') { const a = -Math.PI / 2 + k * (1.2 + Math.sin(t * (k > 0 ? 37 : 40)) * 0.6 * Math.max(fl, mood === 'ko' ? 1 : 0)); hx = k * B.rx * 0.85 + Math.cos(a) * 0.16; hy = sh + Math.sin(a) * 0.16; }
-      c.strokeStyle = S.hand; c.lineWidth = 0.035 * U; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(k * B.rx * 0.85 * U, sh * U); c.lineTo(hx * U, hy * U); c.stroke();
-      Paper.circle(c, hx * U, hy * U, 0.055 * U, S.hand, { border: 3, shadow: false });
+    // 擋：上面蓋上鐵蓋
+    if (mood === 'guard') {
+      c.save(); c.translate(0, S.head.cy * U); c.rotate(sp.head * 0.5);
+      Paper.shape(c, cc => { cc.arc(0, R * 0.15, R * 1.25, Math.PI, Math.PI * 2); cc.closePath(); }, '#aeb8c4', { border: 4, shadow: false });
+      c.fillStyle = 'rgba(255,255,255,0.45)'; c.beginPath(); c.ellipse(-R * 0.45, -R * 0.55, R * 0.3, R * 0.12, -0.5, 0, Math.PI * 2); c.fill();
+      Paper.circle(c, 0, -R * 1.15, R * 0.14, '#8a96a3', { border: 3, shadow: false });
+      c.restore();
     }
     c.restore();
   },
@@ -292,29 +264,6 @@ registerGame({
       c.restore();
     }
   },
-  // 表情：normal 笑咪咪、guard 閉眼笑、hit 眼睛 > <、ko 轉圈圈
-  drawFace(c, R, mood, nose) {
-    const ink = '#3a2a20', ex = R * 0.38, ey = -R * 0.05, e = R * 0.13;
-    c.save(); c.strokeStyle = ink; c.fillStyle = ink; c.lineWidth = R * 0.08; c.lineCap = 'round'; c.lineJoin = 'round';
-    c.fillStyle = 'rgba(255,120,140,0.45)'; for (const k of [-1, 1]) { c.beginPath(); c.ellipse(k * R * 0.6, R * 0.22, R * 0.14, R * 0.09, 0, 0, Math.PI * 2); c.fill(); }
-    c.fillStyle = ink;
-    for (const k of [-1, 1]) {
-      const cx = k * ex;
-      c.beginPath();
-      if (mood === 'normal') { c.arc(cx, ey, e, 0, Math.PI * 2); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(cx - e * 0.3, ey - e * 0.35, e * 0.35, 0, Math.PI * 2); c.fill(); c.fillStyle = ink; continue; }
-      if (mood === 'guard') c.arc(cx, ey + e * 0.4, e, Math.PI * 1.15, Math.PI * 1.85);
-      else if (mood === 'hit') { c.moveTo(cx - k * e, ey - e); c.lineTo(cx + k * e, ey); c.lineTo(cx - k * e, ey + e); }
-      else for (let a = 0; a < Math.PI * 4; a += 0.3) { const r = e * 1.2 * a / (Math.PI * 4); c.lineTo(cx + Math.cos(a + this.t * 8) * r, ey + Math.sin(a + this.t * 8) * r); }
-      c.stroke();
-    }
-    c.beginPath();
-    if (mood === 'hit') { c.arc(0, R * 0.38, R * 0.11, 0, Math.PI * 2); c.stroke(); }
-    else if (mood === 'ko') { for (let i = 0; i <= 8; i++) c.lineTo(-R * 0.25 + i * R * 0.0625, R * 0.4 + (i % 2 ? R * 0.05 : -R * 0.05)); c.stroke(); }
-    else { c.arc(0, R * 0.2, R * 0.25, Math.PI * 0.15, Math.PI * 0.85); c.stroke(); }
-    if (nose === 'carrot') { c.fillStyle = '#f08a24'; c.beginPath(); c.moveTo(0, R * 0.02); c.lineTo(R * 0.45, R * 0.12); c.lineTo(0, R * 0.2); c.closePath(); c.fill(); }
-    c.restore();
-  },
-
   draw(c) {
     this.drawRing(c);
     const fy = this.floor, sp = this.sp, t = this.t;
@@ -333,8 +282,6 @@ registerGame({
     }
     if (this.st !== 'ko') { c.fillStyle = 'rgba(10,10,40,0.35)'; c.beginPath(); c.ellipse(this.px, fy + 4, this.PH * 0.2, this.PH * 0.035, 0, 0, Math.PI * 2); c.fill(); }
     this.drawFoe(c, x, y, rot, sx, sy, pivot, mood, bob);
-    // 對話框
-    if (this.st !== 'ko' || this.stT < 0.8) { const z = this.zones(); this.drawBubble(c, (this.st === 'ko' ? x : this.px) + z.hx + z.headR * 0.9, (this.st === 'ko' ? y - this.PH : z.top) + 10); }
     // 打擊字
     for (const p of this.pows || []) {
       const s = (p.big ? 1.5 : 1) * (0.6 + Math.min(1, p.t * 12) * 0.6);

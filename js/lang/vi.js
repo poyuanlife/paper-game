@@ -703,7 +703,7 @@ I18N.add({"紙片人遊樂園":"Khu Vui Chơi Búp Bê Giấy",
 "拖到正確的桶子 ↓":"Kéo vào đúng thùng ↓",
 "照顧小貓":"Chăm sóc mèo con",
 "小貓肚子餓、想玩、想睡覺…看牠想要什麼，點對的東西！":"Mèo con đói, muốn chơi, muốn ngủ… xem nó muốn gì rồi chạm đúng món!",
-"小貓頭上會冒出泡泡告訴你牠想要什麼：🍗 肚子餓、💩 髒髒、🎾 想玩、💤 想睡覺。點下面對的東西照顧牠（🐟 小魚、🧽 洗澡、🧶 毛線球、🛏️ 小床）！照顧 12 次，越快分數越高。":"Trên đầu mèo con sẽ hiện bong bóng cho biết nó muốn gì: 🍗 đói, 💩 bẩn, 🎾 muốn chơi, 💤 buồn ngủ. Chạm đúng đồ ở dưới để chăm sóc (🐟 cá, 🧽 tắm, 🧶 cuộn len, 🛏️ giường nhỏ)! Chăm sóc 12 lần, càng nhanh càng nhiều điểm.",
+"小貓頭上會冒出泡泡告訴你牠想要什麼：🍗 肚子餓、🐾 髒髒、🎾 想玩、💤 想睡覺。點下面對的東西照顧牠（🐟 小魚、🧽 洗澡、🧶 毛線球、🛏️ 小床）！照顧 12 次，越快分數越高。":"Trên đầu mèo con sẽ hiện bong bóng cho biết nó muốn gì: 🍗 đói, 🐾 bẩn, 🎾 muốn chơi, 💤 buồn ngủ. Chạm đúng đồ ở dưới để chăm sóc (🐟 cá, 🧽 tắm, 🧶 cuộn len, 🛏️ giường nhỏ)! Chăm sóc 12 lần, càng nhanh càng nhiều điểm.",
 "餓":"Đói",
 "小貓肚子餓了":"Mèo con đói rồi",
 "髒":"Bẩn",
@@ -1976,3 +1976,12 @@ I18N.add({"有兌換碼？": "Có mã đổi quà?", "兌換碼": "Mã", "輸入
 
 // 2026-12-16：揍揍紙片人改成拳擊不倒翁（不打紙片人，每回合換造型）
 I18N.add({"拳擊不倒翁": "Đấm bốc lật đật", "戴上拳擊手套，把各種不倒翁打飛出場外！": "Đeo găng đấm bốc vào và đánh bay đủ loại lật đật ra khỏi võ đài!", "點對手的頭或肚子出拳（鍵盤：空白鍵打頭、↓ 打肚子）。它舉手擋臉時就打肚子！每一回合會換一個新造型的對手，連打有加成，K.O. 一次多 100 分，限時 45 秒。": "Chạm vào đầu hoặc bụng đối thủ để đấm (bàn phím: Space đánh đầu, ↓ đánh bụng). Khi nó che mặt thì đánh vào bụng! Mỗi hiệp sẽ có một đối thủ với hình dạng mới. Đánh liên tục được cộng thêm, mỗi lần K.O. được thêm 100 điểm, giới hạn 45 giây.", "晃～晃～": "Lắc lư~ lắc lư~", "我不會倒的！": "Tớ không ngã đâu!", "不倒翁": "Lật đật", "沙包": "Bao cát", "雪人": "Người tuyết", "南瓜": "Bí ngô", "機器人": "Rô-bốt","第 {0} 回合：{1}":"Hiệp {0}: {1}"});
+
+// 2026-12-16：拳擊不倒翁改打沒有臉的東西
+I18N.add({"叮！": "Keng!", "打下面！": "Đánh phía dưới!", "積木塔": "Tháp khối gỗ", "雪球塔": "Tháp bóng tuyết", "點目標的上面或下面出拳（鍵盤：空白鍵打上面、↓ 打下面）。上面蓋上鐵蓋的時候就打下面！每一回合會換一個新的目標，連打有加成，K.O. 一次多 100 分，限時 45 秒。": "Chạm vào phía trên hoặc phía dưới mục tiêu để đấm (bàn phím: Space đánh trên, ↓ đánh dưới). Khi phía trên có nắp sắt thì đánh phía dưới! Mỗi hiệp có một mục tiêu mới. Đánh liên tục được cộng thêm, mỗi lần K.O. được thêm 100 điểm, giới hạn 45 giây."});
+
+// 2026-12-17：敲敲地鼠改成點點地鼠（打招呼，不敲）
+I18N.add({"點點地鼠": "Chào chuột chũi", "地鼠從洞裡探出頭來，快點一下跟牠打招呼！": "Chuột chũi ló đầu ra khỏi hang. Chạm nhanh để chào nó nhé!", "地鼠會從洞裡跑出來，趁牠還沒躲回去點一下牠！金色地鼠分數多。小心 🐰 小兔子在睡覺，不要吵醒牠喔！限時 40 秒。": "Chuột chũi sẽ chui ra khỏi hang; chạm vào trước khi nó trốn lại! Chuột chũi vàng được nhiều điểm hơn. Cẩn thận: 🐰 thỏ con đang ngủ, đừng đánh thức nó nhé! Giới hạn 40 giây.", "噓～小兔子在睡覺": "Suỵt~ thỏ con đang ngủ", "跟好多地鼠打招呼了！": "Bạn đã chào rất nhiều chuột chũi!", "跟 {0} 隻地鼠打招呼了！": "Bạn đã chào {0} chú chuột chũi!"});
+
+// 2026-12-17：內容分級用語調整
+I18N.add({"撞到炸彈了！": "Đụng phải bom rồi!", "被大魚追到了！": "Bị cá lớn đuổi kịp rồi!"});

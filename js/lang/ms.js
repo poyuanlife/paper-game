@@ -703,7 +703,7 @@ I18N.add({"紙片人遊樂園":"Taman Permainan Boneka Kertas",
 "拖到正確的桶子 ↓":"Seret ke tong sampah yang betul ↓",
 "照顧小貓":"Merawat Kucing",
 "小貓肚子餓、想玩、想睡覺…看牠想要什麼，點對的東西！":"Kucing lapar, mahu main, mahu tidur… lihat apa maunya dan sentuh benda yang betul!",
-"小貓頭上會冒出泡泡告訴你牠想要什麼：🍗 肚子餓、💩 髒髒、🎾 想玩、💤 想睡覺。點下面對的東西照顧牠（🐟 小魚、🧽 洗澡、🧶 毛線球、🛏️ 小床）！照顧 12 次，越快分數越高。":"Gelembung di atas kucing menunjukkan maunya: 🍗 lapar, 💩 kotor, 🎾 mahu main, 💤 mengantuk. Sentuh benda yang betul di bawah untuk merawatnya (🐟 ikan, 🧽 mandi, 🧶 bola benang, 🛏️ kasur kecil)! Rawat 12 kali, semakin cepat semakin tinggi markah.",
+"小貓頭上會冒出泡泡告訴你牠想要什麼：🍗 肚子餓、🐾 髒髒、🎾 想玩、💤 想睡覺。點下面對的東西照顧牠（🐟 小魚、🧽 洗澡、🧶 毛線球、🛏️ 小床）！照顧 12 次，越快分數越高。":"Gelembung di atas kucing menunjukkan maunya: 🍗 lapar, 🐾 kotor, 🎾 mahu main, 💤 mengantuk. Sentuh benda yang betul di bawah untuk merawatnya (🐟 ikan, 🧽 mandi, 🧶 bola benang, 🛏️ kasur kecil)! Rawat 12 kali, semakin cepat semakin tinggi markah.",
 "餓":"Lapar",
 "小貓肚子餓了":"Kucing lapar",
 "髒":"Kotor",
@@ -1976,3 +1976,12 @@ I18N.add({"有兌換碼？": "Ada kod?", "兌換碼": "Kod", "輸入兌換碼之
 
 // 2026-12-16：揍揍紙片人改成拳擊不倒翁（不打紙片人，每回合換造型）
 I18N.add({"拳擊不倒翁": "Tinju Patung Bergoyang", "戴上拳擊手套，把各種不倒翁打飛出場外！": "Pakai sarung tinju dan tumbuk pelbagai patung bergoyang keluar gelanggang!", "點對手的頭或肚子出拳（鍵盤：空白鍵打頭、↓ 打肚子）。它舉手擋臉時就打肚子！每一回合會換一個新造型的對手，連打有加成，K.O. 一次多 100 分，限時 45 秒。": "Ketik kepala atau perut lawan untuk menumbuk (papan kekunci: Space untuk kepala, ↓ untuk perut). Apabila ia menutup muka, tumbuk perutnya! Setiap pusingan ada lawan baharu dengan rupa berbeza. Tumbukan berturut-turut dapat bonus, setiap K.O. +100 mata, had masa 45 saat.", "晃～晃～": "Goyang~ goyang~", "我不會倒的！": "Saya takkan jatuh!", "不倒翁": "Patung bergoyang", "沙包": "Beg tinju", "雪人": "Orang salji", "南瓜": "Labu", "機器人": "Robot","第 {0} 回合：{1}":"Pusingan {0}: {1}"});
+
+// 2026-12-16：拳擊不倒翁改打沒有臉的東西
+I18N.add({"叮！": "Tang!", "打下面！": "Tumbuk bahagian bawah!", "積木塔": "Menara blok", "雪球塔": "Menara bola salji", "點目標的上面或下面出拳（鍵盤：空白鍵打上面、↓ 打下面）。上面蓋上鐵蓋的時候就打下面！每一回合會換一個新的目標，連打有加成，K.O. 一次多 100 分，限時 45 秒。": "Ketik bahagian atas atau bawah sasaran untuk menumbuk (papan kekunci: Space untuk atas, ↓ untuk bawah). Apabila bahagian atas bertutup besi, tumbuk bahagian bawah! Setiap pusingan ada sasaran baharu. Tumbukan berturut-turut dapat bonus, setiap K.O. +100 mata, had masa 45 saat."});
+
+// 2026-12-17：敲敲地鼠改成點點地鼠（打招呼，不敲）
+I18N.add({"點點地鼠": "Hai Tikus Mondok", "地鼠從洞裡探出頭來，快點一下跟牠打招呼！": "Tikus mondok menjenguk keluar dari lubang. Ketik cepat untuk menyapanya!", "地鼠會從洞裡跑出來，趁牠還沒躲回去點一下牠！金色地鼠分數多。小心 🐰 小兔子在睡覺，不要吵醒牠喔！限時 40 秒。": "Tikus mondok keluar dari lubang; ketik sebelum ia bersembunyi semula! Tikus mondok emas dapat lebih banyak mata. Hati-hati: 🐰 arnab sedang tidur, jangan kejutkan ia! Had masa 40 saat.", "噓～小兔子在睡覺": "Syy~ arnab sedang tidur", "跟好多地鼠打招呼了！": "Kamu sudah menyapa banyak tikus mondok!", "跟 {0} 隻地鼠打招呼了！": "Kamu menyapa {0} ekor tikus mondok!"});
+
+// 2026-12-17：內容分級用語調整
+I18N.add({"撞到炸彈了！": "Terlanggar bom!", "被大魚追到了！": "Dikejar ikan besar!"});

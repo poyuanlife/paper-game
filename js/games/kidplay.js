@@ -1,6 +1,6 @@
 'use strict';
 // =====================================================
-//  寶寶動手玩：刷牙牙、貼紙樂園、敲敲地鼠、小小超市、骨牌接力
+//  寶寶動手玩：刷牙牙、貼紙樂園、點點地鼠、小小超市、骨牌接力
 // =====================================================
 
 // ---- 刷牙牙 ----
@@ -88,25 +88,25 @@ registerGame({
   hud() { return { L: `貼了 <b>${this.placed.length}</b> 張`, R: this.SC[this.sc].name }; },
 });
 
-// ---- 敲敲地鼠 ----
+// ---- 點點地鼠 ----
 registerGame({
-  id: 'mole', name: '敲敲地鼠', icon: '🔨', color: '#8a5a34', kid: true,
-  desc: '地鼠從洞裡探出頭來，快點輕輕敲一下！',
-  howto: '地鼠會從洞裡跑出來，趁牠還沒躲回去點一下牠！金色地鼠分數多。小心 🐰 小兔子也會跑出來，不要敲到牠喔！限時 40 秒。',
+  id: 'mole', name: '點點地鼠', icon: '👋', color: '#8a5a34', kid: true,
+  desc: '地鼠從洞裡探出頭來，快點一下跟牠打招呼！',   // 2026-12-16 從「敲」改成「打招呼」（內容分級：不能有打動物的畫面）
+  howto: '地鼠會從洞裡跑出來，趁牠還沒躲回去點一下牠！金色地鼠分數多。小心 🐰 小兔子在睡覺，不要吵醒牠喔！限時 40 秒。',
   TIME: 40,
-  start() { this.t = 0; this.left = this.TIME; this.score = 0; this.over = false; this.overText = '敲了好多地鼠！'; this.holes = [...Array(9)].map(() => ({ st: 0, k: 0, t: 0, up: 0, bonk: 0 })); this.spawnT = 0.5; this.n = 0; this.ham = 0; this.hx = 0; this.hy = 0; },
+  start() { this.t = 0; this.left = this.TIME; this.score = 0; this.over = false; this.overText = '跟好多地鼠打招呼了！'; this.holes = [...Array(9)].map(() => ({ st: 0, k: 0, t: 0, up: 0, bonk: 0 })); this.spawnT = 0.5; this.n = 0; this.ham = 0; this.hx = 0; this.hy = 0; },
   hole(i) { const P = Kid.portrait(), w = Math.min(V.W * 0.3, 210), h = P ? Math.min(V.H * 0.18, 170) : Math.min(V.H * 0.24, 160); return { x: V.W / 2 + (i % 3 - 1) * w, y: V.H * (P ? 0.4 : 0.36) + Math.floor(i / 3) * h, r: Math.min(w, h) * 0.38 }; },
   tap(x, y) {
     this.ham = 0.2; this.hx = x; this.hy = y;
     for (let i = 0; i < 9; i++) { const H = this.holes[i], p = this.hole(i); if (H.up < 0.4 || H.bonk) continue; if (Math.abs(x - p.x) < p.r * 1.2 && y > p.y - p.r * 2.2 && y < p.y + p.r * 0.5) {
       H.bonk = 0.5; H.t = Math.min(H.t, 0.2);
-      if (H.k === 'bun') { this.score = Math.max(0, this.score - 10); Sfx.play('nope'); FX.text(p.x, p.y - p.r * 2, '是小兔子！', '#e86fae', 28); Kid.say('不可以敲小兔子'); }
-      else { const pts = H.k === 'gold' ? 30 : 10; this.score += pts; this.n++; Sfx.play(H.k === 'gold' ? 'star' : 'bat'); FX.burst(p.x, p.y - p.r, 10, undefined, 0.5); FX.text(p.x, p.y - p.r * 2, '+' + pts, '#ff7a00', 30); }
+      if (H.k === 'bun') { this.score = Math.max(0, this.score - 10); Sfx.play('nope'); FX.text(p.x, p.y - p.r * 2, '是小兔子！', '#e86fae', 28); Kid.say('噓～小兔子在睡覺'); }
+      else { const pts = H.k === 'gold' ? 30 : 10; this.score += pts; this.n++; Sfx.play(H.k === 'gold' ? 'star' : 'pop'); FX.burst(p.x, p.y - p.r, 10, undefined, 0.5); FX.text(p.x, p.y - p.r * 2, '+' + pts, '#ff7a00', 30); }
       return; } }
     Sfx.play('thud');
   },
   update(dt) {
-    this.t += dt; this.left -= dt; this.ham = Math.max(0, this.ham - dt); if (this.left <= 0) { this.left = 0; this.over = true; this.overText = `敲到 ${this.n} 隻地鼠！`; return; }
+    this.t += dt; this.left -= dt; this.ham = Math.max(0, this.ham - dt); if (this.left <= 0) { this.left = 0; this.over = true; this.overText = `跟 ${this.n} 隻地鼠打招呼了！`; return; }
     this.spawnT -= dt;
     if (this.spawnT <= 0) { const free = this.holes.filter(h => !h.st); if (free.length) { const H = pick(free), r = Math.random(); H.st = 1; H.k = r < 0.12 ? 'bun' : r < 0.22 ? 'gold' : 'mole'; H.t = Math.max(0.7, 1.5 - this.t / 40); H.up = 0; H.bonk = 0; } this.spawnT = rand(0.35, 0.8) * Math.max(0.55, 1 - this.t / 60); }
     for (const H of this.holes) { if (!H.st) continue; H.t -= dt; H.bonk = Math.max(0, H.bonk - dt); if (H.t > 0 && !H.bonk) H.up = Math.min(1, H.up + dt * 6); else { H.up -= dt * 5; if (H.up <= 0) { H.up = 0; H.st = 0; } } }
@@ -118,22 +118,22 @@ registerGame({
       c.fillStyle = '#4a2f1a'; c.beginPath(); c.ellipse(p.x, p.y, p.r * 1.2, p.r * 0.45, 0, 0, Math.PI * 2); c.fill();
       if (H.up > 0) {
         c.save(); c.beginPath(); c.rect(p.x - p.r * 2, p.y - p.r * 3, p.r * 4, p.r * 3); c.clip();
-        const y = p.y + p.r * 0.2 - H.up * p.r * 1.5, sq = H.bonk ? 0.7 : 1;
+        const y = p.y + p.r * 0.2 - H.up * p.r * 1.5, sq = H.bonk ? 1 + Math.sin(H.bonk * 20) * 0.06 : 1;   // 被點到開心地彈一下
         if (H.k === 'bun') Kid.emoji(c, '🐰', p.x, y - p.r * 0.2, p.r * 1.7);
         else {
           c.save(); c.translate(p.x, y); c.scale(1, sq);
           Paper.shape(c, cc => { cc.ellipse(0, 0, p.r * 0.75, p.r * 0.95, 0, 0, Math.PI * 2); }, H.k === 'gold' ? '#ffcc33' : '#a0683c', { border: 3 });
           c.fillStyle = '#ffd7b0'; c.beginPath(); c.ellipse(0, p.r * 0.25, p.r * 0.45, p.r * 0.35, 0, 0, Math.PI * 2); c.fill();
-          c.fillStyle = '#2a2a33'; if (H.bonk) { c.font = `900 ${p.r * 0.4}px sans-serif`; c.textAlign = 'center'; c.fillText('× ×', 0, -p.r * 0.15); } else for (const s of [-1, 1]) { c.beginPath(); c.arc(s * p.r * 0.28, -p.r * 0.2, p.r * 0.09, 0, Math.PI * 2); c.fill(); }
+          c.fillStyle = '#2a2a33'; if (H.bonk) { /* 被點到：笑瞇瞇 ^ ^ */ c.strokeStyle = '#2a2a33'; c.lineWidth = p.r * 0.07; c.lineCap = 'round'; for (const s of [-1, 1]) { c.beginPath(); c.arc(s * p.r * 0.28, -p.r * 0.12, p.r * 0.1, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); } } else for (const s of [-1, 1]) { c.beginPath(); c.arc(s * p.r * 0.28, -p.r * 0.2, p.r * 0.09, 0, Math.PI * 2); c.fill(); }
           c.fillStyle = '#e86f8a'; c.beginPath(); c.arc(0, p.r * 0.08, p.r * 0.1, 0, Math.PI * 2); c.fill();
           c.restore();
         }
         c.restore();
       }
       c.fillStyle = '#7a5030'; c.beginPath(); c.ellipse(p.x, p.y + p.r * 0.1, p.r * 1.2, p.r * 0.3, 0, 0, Math.PI); c.fill();
-      if (H.bonk && H.k !== 'bun') Kid.emoji(c, '💫', p.x, p.y - p.r * 1.9, 30);
+      if (H.bonk && H.k !== 'bun') Kid.emoji(c, '💖', p.x + p.r * 0.85, p.y - p.r * 1.3 - (0.5 - H.bonk) * 40, 30);
     }
-    if (this.ham) { c.save(); c.translate(this.hx + 30, this.hy - 20); c.rotate(-0.4 + this.ham * 3); Paper.rect(c, -6, -10, 12, 80, '#c98a4b', 5, { border: 2 }); Paper.rect(c, -34, -36, 68, 36, '#e8453c', 12, { border: 3 }); c.restore(); }
+    if (this.ham) { c.save(); c.globalAlpha = this.ham * 5; c.strokeStyle = '#fff6c8'; c.lineWidth = 6; c.beginPath(); c.arc(this.hx, this.hy, 20 + (0.2 - this.ham) * 200, 0, Math.PI * 2); c.stroke(); c.restore(); }   // 點的地方冒一圈光
   },
   hud() { return { L: `<b>${this.score}</b> 分`, R: `⏱ ${Math.ceil(this.left)}` }; },
 });

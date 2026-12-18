@@ -113,7 +113,7 @@ TiltRoam({
   id: 'bigfish', name: '大魚吃小魚', icon: '🐟', color: '#2f7fc1', lives: 3, n: 8, r: 26,
   desc: '吃比你小的魚會長大，小心比你大的魚！（手機限定）',
   howto: '📱 手機限定：傾斜手機游泳。吃掉比你小的魚就會長大，碰到比你大的魚會被咬一口！越吃越大，看你能長多大。3 條命，限時 60 秒。（電腦用方向鍵）',
-  TIME: 60, end: '長成大魚了！', lose: '被大魚吃掉了！', hintCol: '#ffffff',
+  TIME: 60, end: '長成大魚了！', lose: '被大魚追到了！', hintCol: '#ffffff',
   thing(g) { const pr = g.p.r, r = clamp(pr * rand(0.45, 1.6), 12, 110); return { e: r < 22 ? '🐟' : r < 40 ? '🐠' : r < 70 ? '🐡' : '🦈', r, move: 'wander', speed: 70 + rand(0, 40), flip: 1 }; },
   herd(g, o) {
     const p = g.p; if (Math.hypot(o.x - p.x, o.y - p.y) > p.r + o.r * 0.7) return false;
