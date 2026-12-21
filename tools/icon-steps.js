@@ -10,11 +10,12 @@
     x.fillStyle = g;
     if (maskable) x.fillRect(0, 0, 512, 512); else { x.beginPath(); Paper.rrect(x, 0, 0, 512, 512, 110); x.fill(); x.save(); x.clip(); }
     // 太陽、草地
-    Paper.circle(x, 400, 110, 46, '#ffe07a', { border: 6, blur: 10 });
+    Paper.circle(x, 432, 92, 40, '#ffe07a', { border: 6, blur: 10 });
     Paper.shape(x, c => { c.moveTo(-20, 600); c.lineTo(-20, 420); c.quadraticCurveTo(140, 370, 256, 410); c.quadraticCurveTo(380, 450, 540, 400); c.lineTo(540, 600); c.closePath(); }, '#7dbb5c', { border: 6 });
-    const k = maskable ? 0.78 : 0.9;
+    const k = maskable ? 0.84 : 0.98;
     x.translate(256, 256); x.scale(k, k); x.translate(-256, -256);
-    Puppet.draw(x, pup, 256, 470, 400, Puppet.Poses.cheer(0.13));
+    // 雙手 V 字歡呼（2026-12-18 使用者選的）
+    Puppet.draw(x, pup, 256, 462, 400, { aL: 2.3, aR: 2.3, lL: 0.18, lR: 0.18 });
     if (!maskable) x.restore();
     return c.toDataURL('image/png');
   }

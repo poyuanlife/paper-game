@@ -94,3 +94,40 @@ const Feedback = (() => {
   $('fbCancel').onclick = () => { Sfx.play('click'); api.closeText(); };
   return api;
 })();
+
+// 封閉測試版限定：「給我們建議」→ 家長關卡 → 用手機瀏覽器打開 Google 表單（遊戲名稱自動帶入）
+// - 只有用 `npm run app:beta` 打包的 App 才開（tools/build-app.js --beta 把下面的 BETA 改成 true）；正式版、網頁版都不顯示
+// - App 本身不送任何資料，是測試者自己在瀏覽器填表單
+// - 結算畫面每天出現一次；首頁一直有入口。本機測試加 ?beta=1
+const Beta = (() => {
+  const BETA = false;
+  const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSePpyoQJFG_DX8UDhfj-DI8qYTm6YAn4QW7G4KmtBx7C7EfTQ/viewform?usp=pp_url&entry.475050928=';   // 遊戲建議表單的「預先填入」網址，結尾是 entry.數字=（後面接遊戲名稱）
+  const KEY = 'paper-beta-day', $ = id => document.getElementById(id);
+  const local = /[?&]beta=1\b/.test(location.search) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const on = BETA ? !!FORM : local;
+  const form = FORM || 'about:blank#';   // 本機測試還沒填網址時用
+  const today = () => new Date().toISOString().slice(0, 10);
+  const shownToday = () => { try { return localStorage.getItem(KEY) === today(); } catch (e) { return false; } };
+  const native = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+  async function open(g) {
+    Sfx.play('click');
+    if (!(await parentGate('寫建議之前，請大人回答：'))) return;
+    const label = g ? `${tr(g.name)} [${g.id}]` : '';
+    const url = form + encodeURIComponent(label); api.last = url;
+    if (native) location.href = url;   // Capacitor 會把外部網址交給手機瀏覽器開，App 不會跳走
+    else window.open(url, '_blank', 'noopener');
+  }
+  const api = {
+    get on() { return on; },
+    open,
+    // 結算畫面：今天第一次才出現
+    refresh(state) {
+      const b = $('rsBeta'); if (!b) return;
+      if (!on || state !== 'result' || shownToday()) { b.hidden = true; return; }
+      b.hidden = false; try { localStorage.setItem(KEY, today()); } catch (e) {}
+    },
+  };
+  if ($('rsBeta')) $('rsBeta').onclick = () => open(typeof App !== 'undefined' ? App.game : null);
+  if ($('bBeta')) { $('bBeta').hidden = !on; $('bBeta').onclick = () => open(null); }
+  return api;
+})();

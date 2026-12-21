@@ -206,6 +206,7 @@ const App = {
     if (state === 'select') renderGameList();
     if (state === 'home') FX.clear();
     if ((state === 'result' || state === 'pause') && typeof Feedback !== 'undefined') Feedback.refresh();   // 好玩嗎？難度？
+    if (typeof Beta !== 'undefined') Beta.refresh(state);   // 封測版：給我們建議
   },
   startGame(g) {
     if (typeof Unlock !== 'undefined' && Unlock.locked(g)) { Unlock.open(); return; }   // App 版：還沒解鎖的遊戲

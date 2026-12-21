@@ -42,6 +42,19 @@ I18N.add({"紙片人遊樂園":"PaperMe Party",
 "頭":"Head",
 "脖子":"Neck",
 "尾巴根":"Tail base",
+"✋ 手擋到身體了，建議重拍":"✋ A hand is covering the body. Retake?",
+"先用這張":"Use this one",
+"手不要擋在身體前面":"Don't put your hands in front of your body",
+"手放在身體前面時，切出來的手會黏在身體上，動起來會怪怪的。":"When a hand is in front of the body, it gets stuck to the body after cutting and moves strangely.",
+"請把手臂稍微張開，不要貼著身體，再拍一次。":"Hold your arms slightly away from your body and take the photo again.",
+"（例如放在肚子前）":"(e.g. on your tummy)",
+"📷 重拍":"📷 Retake",
+"手或腳被擋住、只看得到一隻時，把左右兩個點疊在一起（拖過去會自動吸住）。":"If a hand or foot is hidden and you can only see one, stack the left and right dots together (they snap together).",
+"尾巴":"Tail",
+"左邊的腳":"Left legs",
+"右邊的腳":"Right legs",
+"每隻腳兩個點：上面是肩膀或骨盆，下面是腳掌。":"Each leg has two dots: the top one is the shoulder or hip, the bottom one is the paw.",
+"兩隻腳重疊、只看得到一隻時，把兩隻腳的點疊在一起（拖過去會自動吸住），走路時會自動分開成兩隻腳。":"If two legs overlap and you can only see one, stack both legs' dots on top of each other (they snap together). They'll split into two legs when walking.",
 "尾巴尖":"Tail tip",
 "前腳":"Front leg",
 "後腳":"Back leg",
@@ -54,7 +67,7 @@ I18N.add({"紙片人遊樂園":"PaperMe Party",
 "重選照片":"Pick Another Photo",
 "照片只在你的裝置上處理，不會上傳。":"Photos are processed only on your device and never uploaded.",
 "把手機立好，退到全身都在框裡，再按快門（有倒數）":"Stand the phone up, step back until your whole body is in the frame, then press the shutter (with countdown)",
-"⏱ 10 秒":"⏱ 10 sec",
+"⏱ 3 秒":"⏱ 3 sec",
 "點一下開始":"Tap to start",
 "暫停":"Paused",
 "▶ 繼續":"▶ Resume",
@@ -1985,3 +1998,6 @@ I18N.add({"點點地鼠": "Hello Moles", "地鼠從洞裡探出頭來，快點�
 
 // 2026-12-17：內容分級用語調整
 I18N.add({"撞到炸彈了！": "Bumped into a bomb!", "被大魚追到了！": "Caught by a big fish!"});
+
+// 封閉測試版「給我們建議」
+I18N.add({"💬 給我們建議（封測限定）": "💬 Send us a suggestion (beta only)", "寫建議之前，請大人回答：": "Before writing a suggestion, a grown-up please answer:"});

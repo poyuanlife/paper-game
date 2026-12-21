@@ -102,7 +102,7 @@ const Puppet = (() => {
   }
 
   // ---- 通用的切法：給骨頭（線段）、限制、關節補片，把去背圖切成一塊一塊的部位 ----
-  //  spec(J, W, H) 回傳 { sw: 尺寸參考, bones: {名稱: {segs, bias}}, allow(名稱, x, y), force(x, y) → 名稱或 null, caps: [[父, 子, 關節點, 半徑比例]] }
+  //  spec(J, W, H) 回傳 { sw: 尺寸參考, bones: {名稱: {segs, bias}}, allow(名稱, x, y), force(x, y) → 名稱或 null, caps: [[父, 子, 關節點, 半徑比例, 限制範圍(x, y) → true/false（可省略）]] }
   function cutParts(src, J0, spec, maxW = Infinity) {
     const k = Math.min(SIZE / src.height, maxW / src.width), W = Math.round(src.width * k), H = Math.round(src.height * k);
     const c = canvasOf(W, H), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, W, H);
@@ -130,14 +130,14 @@ const Puppet = (() => {
     const bw = Math.max(3, Math.round(SIZE * 0.017));   // 白色紙邊的寬度
     const parts = {};
     for (const n of names) {
-      const id = names.indexOf(n), mine = caps.filter(c => c[0] === n).map(c => ({ child: names.indexOf(c[1]), p: c[2], r: c[3] * sw }));
+      const id = names.indexOf(n), mine = caps.filter(c => c[0] === n).map(c => ({ child: names.indexOf(c[1]), p: c[2], r: c[3] * sw, clip: c[4] }));
       let x0 = W, y0 = H, x1 = -1, y1 = -1;
       // take：1 = 自己的像素，0～1 之間 = 關節補片（越靠外圈越透明，轉動時才不會露出一塊硬邊）
       const take = new Float32Array(W * H);
       for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
         const p = py * W + px, l = lab[p]; if (l < 0) continue;
         let v = l === id ? 1 : 0;
-        if (!v) for (const m of mine) if (m.child === l) { const d = Math.hypot(px - m.p.x, py - m.p.y) / m.r; if (d < 1) v = Math.max(v, Math.min(1, (1 - d) / 0.35)); }
+        if (!v) for (const m of mine) if (m.child === l && (!m.clip || m.clip(px, py))) { const d = Math.hypot(px - m.p.x, py - m.p.y) / m.r; if (d < 1) v = Math.max(v, Math.min(1, (1 - d) / 0.35)); }
         if (v > 0) { take[p] = v; if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; }
       }
       // 交界處多畫 2 像素旁邊部位的顏色：縮放時邊緣半透明，兩塊疊起來才不會露出細細的白色裂縫
@@ -170,25 +170,35 @@ const Puppet = (() => {
   // ---- 人的骨架 ----
   // loose（小朋友的畫）：手腳只拿骨頭旁邊的線條，離手腳比較遠的（例如垂下來的長頭髮）留在身體上，不會跟著手甩
   function humanSpec(J, W, H, d, loose) {
+    // 左右的手（或腳）的點疊在一起（側面照、被擋住只看得到一隻）→ 只切左邊那隻，切好複製給右邊；轉軸也用同一個（2026-12-19）
+    const near2 = (a, b) => dist(J[a], J[b]) < Math.max(H * 0.02, dist(J.shL, J.shR) * 0.12);
+    const twin = { arm: near2('elL', 'elR') && near2('hnL', 'hnR'), leg: near2('knL', 'knR') && near2('ftL', 'ftR') };
+    const cp = ns => { for (const n of ns) J[n] = { x: J[n.slice(0, -1) + 'L'].x, y: J[n.slice(0, -1) + 'L'].y }; };
+    if (twin.arm) cp(['shR', 'elR', 'wrR', 'hnR']);
+    if (twin.leg) cp(['hipR', 'knR', 'anR', 'ftR']);
+    J.twin = twin;
+    const gone = n => (twin.arm && (n === 'upperR' || n === 'foreR')) || (twin.leg && (n === 'thighR' || n === 'shinR'));
     const sw = Math.max(dist(J.shL, J.shR), H * 0.12);
     const LIMB = { upperL: [[J.shL, J.elL]], foreL: [[J.elL, J.wrL], [J.wrL, J.hnL]], upperR: [[J.shR, J.elR]], foreR: [[J.elR, J.wrR], [J.wrR, J.hnR]],
       thighL: [[J.hipL, J.knL]], shinL: [[J.knL, J.anL], [J.anL, J.ftL]], thighR: [[J.hipR, J.knR]], shinR: [[J.knR, J.anR], [J.anR, J.ftR]] };
+    for (const n in LIMB) if (gone(n)) delete LIMB[n];
     const reach = sw * 0.42, near = (n, px, py) => LIMB[n].some(([a, b]) => segDist(px, py, a, b) <= reach);
     const anyLimb = (px, py) => Object.keys(LIMB).some(n => near(n, px, py));
     // 肩膀到髖部圍起來的四邊形一定算身體（不然腋下的衣服會被分給手臂，舉手時跟著飛走）
     const quad = [J.shL, J.shR, J.hipR, J.hipL];
     const inQuad = (px, py) => { let s = 0; for (let i = 0; i < 4; i++) { const a = quad[i], b = quad[(i + 1) % 4], c = (b.x - a.x) * (py - a.y) - (b.y - a.y) * (px - a.x); if (c !== 0) { if (s && Math.sign(c) !== s) return false; s = Math.sign(c); } } return true; };
-    return {
-      sw,
-      // 每個部位的骨頭（線段）和偏好（bias 越大，越容易把旁邊的像素分給它）
-      bones: {
+    // 每個部位的骨頭（線段）和偏好（bias 越大，越容易把旁邊的像素分給它）
+    const bones = {
         head: { segs: [[J.neck, J.top]], bias: sw * 0.22 },
         torso: { segs: [[J.neck, J.pelvis]], bias: sw * 0.26 },
         upperL: { segs: [[J.shL, J.elL]] }, foreL: { segs: [[J.elL, J.wrL], [J.wrL, J.hnL]] },
         upperR: { segs: [[J.shR, J.elR]] }, foreR: { segs: [[J.elR, J.wrR], [J.wrR, J.hnR]] },
         thighL: { segs: [[J.hipL, J.knL]] }, shinL: { segs: [[J.knL, J.anL], [J.anL, J.ftL]] },
         thighR: { segs: [[J.hipR, J.knR]] }, shinR: { segs: [[J.knR, J.anR], [J.anR, J.ftR]] },
-      },
+    };
+    for (const n in bones) if (gone(n)) delete bones[n];
+    return {
+      sw, bones,
       force: (px, py) => inQuad(px, py) ? 'torso' : null,
       allow: (n, px, py) => {
         if (loose && LIMB[n]) return near(n, px, py);
@@ -201,15 +211,46 @@ const Puppet = (() => {
         ['torso', 'thighL', J.hipL, 0.2], ['torso', 'thighR', J.hipR, 0.2],
         ['torso', 'thighL', J.pelvis, 0.34], ['torso', 'thighR', J.pelvis, 0.34],   // 兩腿中間（裙子、褲襠）張腿時不會裂開
         ['upperL', 'foreL', J.elL, 0.11], ['upperR', 'foreR', J.elR, 0.11], ['thighL', 'shinL', J.knL, 0.13], ['thighR', 'shinR', J.knR, 0.13],
-      ],
+      ].filter(c => !gone(c[0]) && !gone(c[1])),
     };
+  }
+  // ---- 手臂的原本角度（2026-12-19）----
+  // 遊戲的手臂角度原本是「從照片的樣子再轉幾度」，照片裡手已經舉高的（例如小朋友的畫），遊戲要舉手時會轉過頭、轉到胸前。
+  // 改成「從手自然垂下來算」：上臂以往外 0.3 弧度（約 17°，一般站姿）為準，算出照片和它的差，畫的時候補回去（前臂不補，見下面）。
+  // 一般照片的手本來就差不多垂著，補的角度很小，看起來跟原本一樣。
+  const ARM_BASE = 0.3;
+  function armRest(J) {
+    const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+    // out(a, b, s)：a→b 這段骨頭「往外」幾度（0 = 往正下方；s = -1 左邊、1 右邊）
+    const out = (a, b, s) => (a && b && dist(a, b) > 2) ? Math.atan2(s * (b.x - a.x), b.y - a.y) : null;
+    const side = (sh, el, wr, s) => {
+      const up = out(sh, el, s), fo = out(el, wr, s);
+      // 前臂不補（維持照片原本的彎度）：手擋在身體前面的照片，手掌會被分到身體上，前臂一拉直，手掌就留在褲襠位置（2026-12-19 使用者發現）
+      return { a: up == null ? 0 : wrap(ARM_BASE - up), f: 0 };
+    };
+    const L = side(J.shL, J.elL, J.wrL, -1), R = side(J.shR, J.elR, J.wrR, 1);
+    return { aL: L.a, aLf: L.f, aR: R.a, aRf: R.f };
+  }
+  // 手擋在身體前面（手或手腕在肩膀～髖部圍起來的範圍裡；側面照時手貼著身體也算）：手掌會被分到身體上，手臂一動就留在原地（可能落在褲襠位置），建議重拍
+  function handBlocks(J) {
+    if (!J || !J.shL || !J.hipL) return false;
+    const c = { x: (J.shL.x + J.shR.x + J.hipL.x + J.hipR.x) / 4, y: (J.shL.y + J.shR.y + J.hipL.y + J.hipR.y) / 4 };
+    const q = [J.shL, J.shR, J.hipR, J.hipL].map(p => ({ x: c.x + (p.x - c.x) * 0.85, y: c.y + (p.y - c.y) * 0.85 }));   // 縮小一點，手垂在身體旁邊不算
+    const inside = p => { if (!p) return false; let s = 0; for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4], k = (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x); if (k !== 0) { if (s && Math.sign(k) !== s) return false; s = Math.sign(k); } } return true; };
+    if ([J.hnL, J.hnR, J.wrL, J.wrR].some(inside)) return true;
+    // 側面照（肩膀很窄）：手肘或手太靠近身體中線（脖子→屁股）＝手貼在身體上，整隻手臂會被算成身體，只剩手掌在飛
+    const T = dist(J.neck, J.pelvis);
+    if (dist(J.shL, J.shR) < T * 0.35) return [J.elL, J.elR, J.hnL, J.hnR].some(p => p && segDist(p.x, p.y, J.neck, J.pelvis) < T * 0.25);
+    return false;
   }
   // J0.kind === 'pet' → 四腳動物（js/pet.js）
   function build(src, J0) {
     if (J0.kind === 'pet') return PetPuppet.build(src, J0, cutParts);
     const r = cutParts(src, J0, J0.draw ? (J, W, H, d) => humanSpec(J, W, H, d, true) : humanSpec), J = r.J;
+    if (J.twin.arm) { r.parts.upperR = r.parts.upperL; r.parts.foreR = r.parts.foreL; }    // 疊在一起的手腳：同一張圖畫兩次
+    if (J.twin.leg) { r.parts.thighR = r.parts.thighL; r.parts.shinR = r.parts.shinL; }
     const foot = Math.max(J.ftL.y, J.ftR.y, J.anL.y, J.anR.y);
-    return Object.assign(r, { foot: { x: J.pelvis.x, y: Math.min(r.H, foot + r.bw) } });
+    return Object.assign(r, { foot: { x: J.pelvis.x, y: Math.min(r.H, foot + r.bw) }, arm: J.twin.arm ? {} : armRest(J) });   // 疊在一起的手：站著時要重疊成一隻，不補角度
   }
   // 頭、身體的位置（部位圖片座標）：揍揍紙片人判斷打到哪裡、貼 OK 繃用
   function anchors(pup) {
@@ -233,8 +274,8 @@ const Puppet = (() => {
   function draw(ctx, pup, x, y, height, pose = {}, opt = {}) {
     if (!pup) return;
     if (pup.kind === 'pet') return PetPuppet.draw(ctx, pup, x, y, height, pose, opt);
-    const P = pup.parts, J = pup.J, k = height / pup.H;
-    const g = n => pose[n] || 0;
+    const P = pup.parts, J = pup.J, k = height / pup.H, arm = pup.arm || {};
+    const g = n => (pose[n] || 0) + (arm[n] || 0);   // 手臂補上照片原本的角度（見 armRest）
     const sx = pose.sx == null ? 1 : pose.sx, sy = pose.sy == null ? 1 : pose.sy;
     const pivot = (p, a, fn) => { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(a); ctx.translate(-p.x, -p.y); fn(); ctx.restore(); };
     const scene = layer => {
@@ -327,5 +368,5 @@ const Puppet = (() => {
   };
   const mix = (a, b, t) => { const o = {}; for (const n of new Set([...Object.keys(a), ...Object.keys(b)])) { const d = /^h?s[xy]$/.test(n) ? 1 : 0; o[n] = (a[n] == null ? d : a[n]) * (1 - t) + (b[n] == null ? d : b[n]) * t; } return o; };
 
-  return { build, draw, size, anchors, toScreen, jointsFromLandmarks, makeDefault, Poses, mix, shadowOpt, putShadow };
+  return { build, draw, size, anchors, toScreen, jointsFromLandmarks, makeDefault, Poses, mix, shadowOpt, putShadow, handBlocks };
 })();

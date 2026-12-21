@@ -190,6 +190,8 @@ button.fbBtn { min-height: 38px; padding: 4px 12px; border-radius: 99px; backgro
 button.fbBtn:active { transform: translateY(2px); }
 button.fbBtn.on { background: #ffd93d; border-color: #f0b429; }
 button.fbBtn:disabled:not(.on) { opacity: 0.4; cursor: default; }
+.betaBtn { display: block; margin: 10px auto 0; min-height: 40px; padding: 6px 18px; border-radius: 99px; background: #fff4c2; border: 2px solid #f0b429; font-size: 15px; font-weight: 700; color: #4a3520; }
+.betaBtn:active { transform: translateY(2px); }
 .fbFoot { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .fbFoot button.link { margin-top: 2px; }
 .fbThanks { font-weight: 900; color: #2e9e5b; animation: pop 0.4s ease-out; }
@@ -240,3 +242,21 @@ button.fbBtn:disabled:not(.on) { opacity: 0.4; cursor: default; }
 .webGate .panel { margin: auto; }
 .wgTitle { font-size: 30px; color: #e0573c; margin: 4px 0 8px; }
 #wgIn { user-select: text; -webkit-user-select: text; background: #fff; color: #4a3520; font-size: 22px; padding: 10px 14px; width: 100%; max-width: 260px; border-radius: 12px; border: 3px solid #d8c3a0; text-align: center; }
+
+/* 首頁橫放：放得下就垂直置中，放不下就從上面排、可以往下捲（不會把標題切到畫面外）；矮螢幕縮小標題 */
+@media (min-aspect-ratio: 1/1) {
+  #scrHome { align-items: flex-start; }
+  #scrHome .homeBox { margin: auto 0; }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 600px) {
+  .tr .logo { font-size: clamp(28px, 9.5vh, 76px); }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) {
+  .logo { font-size: clamp(34px, 12vh, 92px); }
+  .tr .logo { font-size: clamp(26px, 8.5vh, 76px); }
+  .logo small { margin-top: 10px; }
+  .tag { margin: 8px 0 12px; font-size: 15px; }
+  .homeSafe { margin: -6px 0 8px; }
+  .btnCol { flex-direction: row; gap: 10px; } .btnCol .big { flex: 1; min-height: 46px; padding: 6px 10px; font-size: 16px; }
+  #bLang .lgName { display: none; } #bLang { width: 48px; padding: 0; }   /* 語言名稱很長時會蓋到標題 */
+}

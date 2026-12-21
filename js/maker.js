@@ -5,7 +5,7 @@
 //  人（和畫）存在 'me'、寵物存在 'pet'，首頁可以切換。寵物、畫、插圖的關節可以用手拖拉修正。
 // =====================================================
 const Maker = (() => {
-  let cur = null, prevPup = null, busy = false, stream = null, facing = 'user', timer = Store.get('camTimer', 10), counting = 0;
+  let cur = null, prevPup = null, busy = false, stream = null, facing = 'user', timer = Store.get('camTimer', 3) ? 3 : 0, counting = 0;
   let mode = Store.get('makeMode', 'human'), editing = false, drag = null;
   let lasImg = null, lasPts = [], lasClosed = false, lasDraw = false, lasBmp = null;
   const part = id => { for (const s of ['mkStart', 'mkLasso', 'mkBusy', 'mkResult']) $(s).classList.toggle('hidden', s !== id); };
@@ -40,9 +40,11 @@ const Maker = (() => {
   }
   function setResult(r) {
     cur = r;
-    const J = r.J || Puppet.jointsFromLandmarks(r.lm, r.canvas);
+    let J = r.J || Puppet.jointsFromLandmarks(r.lm, r.canvas);
+    if (J.kind === 'pet') J = PetPuppet.upgrade(J, r.canvas);   // 舊的 6 個點 → 12 個點
     cur.J = J; prevPup = Puppet.build(r.canvas, J);
     $('mkWarn').innerHTML = r.warn.map(w => '⚠ ' + w).join('<br>');
+    if (J.kind !== 'pet' && Puppet.handBlocks(J)) $('handBox').classList.remove('hidden');   // 手擋在身體前面 → 建議重拍
     $('mkEdit').classList.toggle('hidden', !canEdit());
     setEdit(false);
     part('mkResult');
@@ -130,8 +132,12 @@ const Maker = (() => {
   };
 
   // ---- 關節編輯：在預覽上拖拉圓點（寵物、畫、插圖、拍人都可以） ----
-  const PET_PTS = [['head', '#e8453c'], ['neck', '#d9a400'], ['tailB', '#1fa7b5'], ['tailT', '#3b5bdb'], ['footF', '#c23bc9'], ['footB', '#777']];
-  const PET_BONES = [['head', 'neck'], ['neck', 'tailB'], ['tailB', 'tailT'], ['neck', 'footF'], ['tailB', 'footB']];
+  // 寵物 12 個點：紫色＝左邊的腳、藍色＝右邊的腳（上面的點是胸前／骨盆的支點，下面是腳掌）
+  const PL = '#b02fc0', PR = '#1c7ed6';
+  const PET_PTS = [['head', '#e8453c'], ['neck', '#d9a400'], ['tailB', '#0ca678'], ['tailT', '#0ca678'],
+    ['chL', PL], ['chR', PR], ['fFL', PL], ['fFR', PR], ['pvL', PL], ['pvR', PR], ['fBL', PL], ['fBR', PR]];
+  const PET_BONES = [['head', 'neck'], ['neck', 'tailB'], ['tailB', 'tailT'], ['chL', 'fFL'], ['chR', 'fFR'], ['pvL', 'fBL'], ['pvR', 'fBR']];
+  const PET_PAIR = { chL: 'chR', chR: 'chL', fFL: 'fFR', fFR: 'fFL', pvL: 'pvR', pvR: 'pvL', fBL: 'fBR', fBR: 'fBL' };
   const HUM_PTS = [['top', '#e8453c'], ['neck', '#d9a400'], ['pelvis', '#1fa7b5'], ['hnL', '#c23bc9'], ['hnR', '#c23bc9'], ['ftL', '#3b5bdb'], ['ftR', '#3b5bdb']];
   const HUM_BONES = [['top', 'neck'], ['neck', 'pelvis'], ['neck', 'hnL'], ['neck', 'hnR'], ['pelvis', 'ftL'], ['pelvis', 'ftR']];
   // 拍人（MediaPipe 偵測的）：關節比較完整，肩膀、手肘、膝蓋也能拖；手腕、腳踝、髖關節跟著手、腳、屁股一起移動
@@ -140,21 +146,35 @@ const Maker = (() => {
   const FULL_BONES = [['top', 'neck'], ['neck', 'shL'], ['neck', 'shR'], ['shL', 'elL'], ['elL', 'hnL'], ['shR', 'elR'], ['elR', 'hnR'], ['neck', 'pelvis'], ['pelvis', 'knL'], ['knL', 'ftL'], ['pelvis', 'knR'], ['knR', 'ftR']];
   const FOLLOW = { hnL: ['wrL'], hnR: ['wrR'], ftL: ['anL'], ftR: ['anR'], pelvis: ['hipL', 'hipR'] };
   const isPet = () => !!cur && cur.J.kind === 'pet';
-  const isFull = () => !!cur && !isPet() && !cur.J.auto && !!cur.J.elL;
+  // 拍人、畫畫、插圖都用同一套 13 個點（2026-12-19 起畫畫也能拖肩膀、手肘、膝蓋；以前畫畫只有 7 個點，其他用猜的）
+  const isFull = () => !!cur && !isPet() && !!cur.J.elL;
+  const HUM_PAIR = { shL: 'shR', shR: 'shL', elL: 'elR', elR: 'elL', hnL: 'hnR', hnR: 'hnL', knL: 'knR', knR: 'knL', ftL: 'ftR', ftR: 'ftL' };
+  const mateOf = n => isPet() ? PET_PAIR[n] : HUM_PAIR[n];
   const canEdit = () => !!cur && (isPet() || !!cur.J.auto || isFull());
   const PTS = () => isPet() ? PET_PTS : isFull() ? FULL_PTS : HUM_PTS;
   const BONES = () => isPet() ? PET_BONES : isFull() ? FULL_BONES : HUM_BONES;
   function setEdit(on) {
     editing = on && canEdit();
-    const names = isPet() ? ['頭', '脖子', '尾巴根', '尾巴尖', '前腳', '後腳']
-      : isFull() ? ['頭頂', '脖子', '肩膀', null, '手肘', null, '手', null, '屁股', '膝蓋', null, '腳', null]
+    const names = isFull() ? ['頭頂', '脖子', '肩膀', null, '手肘', null, '手', null, '屁股', '膝蓋', null, '腳', null]
       : ['頭頂', '脖子', '屁股', '兩隻手', null, '兩隻腳'];
-    if (editing) $('mkEditHint').innerHTML = '拖拉圓點到正確的位置：' + PTS().map(([, col], i) => names[i] && `<b style="color:${col}">${names[i]}</b>`).filter(Boolean).join(I18N.lang === 'zh' || I18N.lang === 'ja' ? '、' : ', ');
+    const sep = I18N.lang === 'zh' || I18N.lang === 'ja' ? '、' : ', ';
+    if (editing && isPet()) {
+      const H1 = '拖拉圓點到正確的位置：', H2 = '每隻腳兩個點：上面是肩膀或骨盆，下面是腳掌。', H3 = '兩隻腳重疊、只看得到一隻時，把兩隻腳的點疊在一起（拖過去會自動吸住），走路時會自動分開成兩隻腳。';
+      $('mkEditHint').innerHTML = `<span>${H1}</span>` + [['頭', '#e8453c'], ['脖子', '#d9a400'], ['尾巴', '#0ca678'], ['左邊的腳', PL], ['右邊的腳', PR]].map(([n, col]) => `<b style="color:${col}">${n}</b>`).join(sep)
+        + `<br><span>${H2}</span><br><b>🐾 <span>${H3}</span></b>`;
+    }
+    else if (editing) {
+      const H4 = '手或腳被擋住、只看得到一隻時，把左右兩個點疊在一起（拖過去會自動吸住）。';
+      $('mkEditHint').innerHTML = '拖拉圓點到正確的位置：' + PTS().map(([, col], i) => names[i] && `<b style="color:${col}">${names[i]}</b>`).filter(Boolean).join(sep)
+        + (isFull() ? `<br><b>👐 <span>${H4}</span></b>` : '');
+    }
     $('mkPrev').classList.toggle('edit', editing);
     $('mkEditHint').classList.toggle('hidden', !editing);
     $('mkEdit').textContent = editing ? '✔ 調整好了' : '🦴 調整關節';
   }
   $('mkEdit').onclick = () => { Sfx.play('click'); setEdit(!editing); };
+  $('handRetry').onclick = () => { Sfx.play('click'); $('handBox').classList.add('hidden'); $('mkRetry').click(); };
+  $('handKeep').onclick = () => { Sfx.play('click'); $('handBox').classList.add('hidden'); };
   // 預覽畫布上：圖片的位置和縮放
   function fit() {
     const c = $('mkPrev'), w = c.clientWidth, h = c.clientHeight, s = Math.min(w * 0.92 / cur.canvas.width, h * 0.92 / cur.canvas.height);
@@ -164,19 +184,25 @@ const Maker = (() => {
   $('mkPrev').addEventListener('pointerdown', e => {
     if (!editing) return; e.preventDefault();
     const p = local(e), f = fit(); let best = null, bd = 34;
-    for (const [n] of PTS()) { const q = cur.J[n], d = Math.hypot(f.ox + q.x * f.s - p.x, f.oy + q.y * f.s - p.y); if (d < bd) { bd = d; best = n; } }
+    for (const [n] of PTS()) { const q = cur.J[n], d = Math.hypot(f.ox + q.x * f.s - p.x, f.oy + q.y * f.s - p.y); if (d <= bd) { bd = d; best = n; } }
     if (best) { drag = best; try { $('mkPrev').setPointerCapture(e.pointerId); } catch (er) {} }
   });
   $('mkPrev').addEventListener('pointermove', e => {
     if (!drag) return; const p = local(e), f = fit();
     const old = cur.J[drag], q = { x: clamp((p.x - f.ox) / f.s, 0, cur.canvas.width), y: clamp((p.y - f.oy) / f.s, 0, cur.canvas.height) };
     if (isFull()) for (const n of FOLLOW[drag] || []) if (cur.J[n]) cur.J[n] = { x: cur.J[n].x + q.x - old.x, y: cur.J[n].y + q.y - old.y };
+    if (isFull() && cur.J.auto) for (const s of ['L', 'R']) { const e = cur.J['el' + s], h = cur.J['hn' + s]; cur.J['wr' + s] = { x: e.x + (h.x - e.x) * 0.7, y: e.y + (h.y - e.y) * 0.7 }; }   // 畫畫：手腕放在手肘到手的 70%
     cur.J[drag] = q;
   });
   const endDrag = () => {
-    if (!drag) return; drag = null;
-    // 畫畫、插圖：只拖了 7 個主要的點，肩膀、手肘、膝蓋…跟著重算（拍人的關節每個都能拖，不用重算）
-    if (!isPet() && !isFull()) cur.J = Object.assign(Cutout.humanFromKeys(cur.J), cur.J.draw ? { draw: 1 } : {});
+    if (!drag) return;
+    // 左右成對的點：放在另一邊的點旁邊 → 吸過去疊在一起（寵物兩隻腳重疊、人的手或腳被擋住）
+    const mate = mateOf(drag);
+    if (mate && cur.J[mate]) { const f = fit(), a = cur.J[drag], b = cur.J[mate]; if (Math.hypot(a.x - b.x, a.y - b.y) * f.s < 22) {
+      const old = cur.J[drag]; cur.J[drag] = { x: b.x, y: b.y };
+      if (!isPet()) for (const n of FOLLOW[drag] || []) if (cur.J[n]) cur.J[n] = { x: cur.J[n].x + b.x - old.x, y: cur.J[n].y + b.y - old.y };
+    } }
+    drag = null;
     try { prevPup = Puppet.build(cur.canvas, cur.J); } catch (e) { err(e.message); }
   };
   $('mkPrev').addEventListener('pointerup', endDrag);
@@ -194,7 +220,17 @@ const Maker = (() => {
       x.strokeStyle = 'rgba(255,255,255,0.9)'; x.lineWidth = 3; x.setLineDash([6, 5]); x.beginPath();
       for (const [a, b] of BONES()) { const p = P(a), q = P(b); x.moveTo(p.x, p.y); x.lineTo(q.x, q.y); }
       x.stroke(); x.setLineDash([]);
-      for (const [n, col] of PTS()) { const p = P(n), r = drag === n ? 13 : 10; x.fillStyle = col; x.strokeStyle = '#fff'; x.lineWidth = 3; x.beginPath(); x.arc(p.x, p.y, r, 0, Math.PI * 2); x.fill(); x.stroke(); }
+      for (const [n, col] of PTS()) {
+        const p = P(n), r = drag === n ? 13 : 10, m = mateOf(n), stack = m && J[m] && J[m].x === J[n].x && J[m].y === J[n].y;
+        if (stack && n.endsWith('R')) continue;   // 疊在一起：只畫一次（寵物左半紫、右半藍；人多畫一圈外框）
+        x.strokeStyle = '#fff'; x.lineWidth = 3;
+        if (stack && !isPet()) { x.fillStyle = col; x.beginPath(); x.arc(p.x, p.y, r, 0, Math.PI * 2); x.fill(); x.stroke(); x.strokeStyle = col; x.lineWidth = 2.5; x.beginPath(); x.arc(p.x, p.y, r + 5, 0, Math.PI * 2); x.stroke(); }
+        else if (stack) {
+          x.fillStyle = PL; x.beginPath(); x.arc(p.x, p.y, r, Math.PI / 2, Math.PI * 1.5); x.fill();
+          x.fillStyle = PR; x.beginPath(); x.arc(p.x, p.y, r, -Math.PI / 2, Math.PI / 2); x.fill();
+          x.beginPath(); x.arc(p.x, p.y, r, 0, Math.PI * 2); x.stroke();
+        } else { x.fillStyle = col; x.beginPath(); x.arc(p.x, p.y, r, 0, Math.PI * 2); x.fill(); x.stroke(); }
+      }
       return;
     }
     const ph = h * 0.86, k = Math.floor(t / 3) % 3, pose = k === 0 ? Puppet.Poses.dance(t) : k === 1 ? Puppet.Poses.run(t) : Puppet.Poses.jump(Math.sin(t * 3));
@@ -234,7 +270,7 @@ const Maker = (() => {
   };
   $('camCancel').onclick = () => { counting = 0; stopCam(); App.go('maker'); };
   $('camFlip').onclick = async () => { facing = facing === 'user' ? 'environment' : 'user'; try { await startCam(); } catch (e) { err(e.message); } };
-  $('camTimer').onclick = () => { timer = timer === 10 ? 3 : timer === 3 ? 0 : 10; Store.set('camTimer', timer); syncTimer(); };
+  $('camTimer').onclick = () => { timer = timer ? 0 : 3; Store.set('camTimer', timer); syncTimer(); };
   $('camShot').onclick = async () => {
     if (counting || !stream) return;
     counting = 1; Sfx.unlock();

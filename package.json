@@ -8,7 +8,8 @@
     "app:www": "node tools/build-app.js",
     "app:sync": "node tools/build-app.js && npx cap sync android",
     "app:apk": "node tools/build-app.js --apk",
-    "app:aab": "node tools/build-app.js --aab"
+    "app:aab": "node tools/build-app.js --aab",
+    "app:beta": "node tools/build-app.js --aab --beta"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.2",

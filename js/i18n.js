@@ -86,6 +86,6 @@ if (I18N.lang === 'ja') document.fonts && document.fonts.load('900 16px "Noto Sa
 document.addEventListener('DOMContentLoaded', () => {
   I18N.startDom();
   const b = document.getElementById('bLang'); if (!b) return;
-  b.classList.add('noTr'); b.textContent = '🌐 ' + I18N.LANGS[I18N.lang];
+  b.classList.add('noTr'); b.textContent = '🌐 '; const nm = document.createElement('span'); nm.className = 'lgName'; nm.textContent = I18N.LANGS[I18N.lang]; b.appendChild(nm);   // 手機橫放時只顯示 🌐（style.css）
   b.onclick = () => I18N.menu();
 });

@@ -42,6 +42,19 @@ I18N.add({"紙片人遊樂園":"Taman Permainan Boneka Kertas",
 "頭":"Kepala",
 "脖子":"Leher",
 "尾巴根":"Pangkal ekor",
+"✋ 手擋到身體了，建議重拍":"✋ Tangan menutup badan, disyorkan ambil semula",
+"先用這張":"Guna foto ini",
+"手不要擋在身體前面":"Jangan letak tangan di depan badan",
+"手放在身體前面時，切出來的手會黏在身體上，動起來會怪怪的。":"Jika tangan berada di depan badan, tangan yang dipotong akan melekat pada badan dan bergerak pelik.",
+"請把手臂稍微張開，不要貼著身體，再拍一次。":"Depangkan lengan sedikit menjauhi badan, kemudian ambil gambar semula.",
+"（例如放在肚子前）":"(contohnya di depan perut)",
+"📷 重拍":"📷 Ambil semula",
+"手或腳被擋住、只看得到一隻時，把左右兩個點疊在一起（拖過去會自動吸住）。":"Jika tangan atau kaki terlindung dan hanya nampak satu, tindihkan titik kiri dan kanan (akan melekat secara automatik).",
+"尾巴":"Ekor",
+"左邊的腳":"Kaki kiri",
+"右邊的腳":"Kaki kanan",
+"每隻腳兩個點：上面是肩膀或骨盆，下面是腳掌。":"Setiap kaki ada dua titik: titik atas ialah bahu atau pinggul, titik bawah ialah tapak kaki.",
+"兩隻腳重疊、只看得到一隻時，把兩隻腳的點疊在一起（拖過去會自動吸住），走路時會自動分開成兩隻腳。":"Jika dua kaki bertindih dan hanya nampak satu, tindihkan titik kedua-dua kaki (akan melekat secara automatik). Semasa berjalan, kaki akan berpisah menjadi dua.",
 "尾巴尖":"Ujung ekor",
 "前腳":"Kaki depan",
 "後腳":"Kaki belakang",
@@ -54,7 +67,7 @@ I18N.add({"紙片人遊樂園":"Taman Permainan Boneka Kertas",
 "重選照片":"Pilih Gambar Lain",
 "照片只在你的裝置上處理，不會上傳。":"Gambar hanya diproses di perantimu dan tidak dimuat naik.",
 "把手機立好，退到全身都在框裡，再按快門（有倒數）":"Berdirikan telefon, undur sampai seluruh badan masuk bingkai, lalu tekan butang gambar (ada kira saat)",
-"⏱ 10 秒":"⏱ 10 saat",
+"⏱ 3 秒":"⏱ 3 saat",
 "點一下開始":"Sentuh untuk mula",
 "暫停":"Jeda",
 "▶ 繼續":"▶ Lanjut",
@@ -1985,3 +1998,6 @@ I18N.add({"點點地鼠": "Hai Tikus Mondok", "地鼠從洞裡探出頭來，快
 
 // 2026-12-17：內容分級用語調整
 I18N.add({"撞到炸彈了！": "Terlanggar bom!", "被大魚追到了！": "Dikejar ikan besar!"});
+
+// 封閉測試版「給我們建議」
+I18N.add({"💬 給我們建議（封測限定）": "💬 Hantar cadangan kepada kami (versi ujian sahaja)", "寫建議之前，請大人回答：": "Sebelum menulis cadangan, minta orang dewasa jawab:"});

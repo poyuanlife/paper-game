@@ -42,6 +42,19 @@ I18N.add({"紙片人遊樂園":"Khu Vui Chơi Búp Bê Giấy",
 "頭":"Đầu",
 "脖子":"Cổ",
 "尾巴根":"Gốc đuôi",
+"✋ 手擋到身體了，建議重拍":"✋ Tay đang che thân người, nên chụp lại",
+"先用這張":"Dùng ảnh này",
+"手不要擋在身體前面":"Đừng để tay trước thân người",
+"手放在身體前面時，切出來的手會黏在身體上，動起來會怪怪的。":"Khi tay ở trước thân người, phần tay cắt ra sẽ dính vào thân và cử động kỳ lạ.",
+"請把手臂稍微張開，不要貼著身體，再拍一次。":"Hãy dang tay ra một chút, không áp sát người, rồi chụp lại.",
+"（例如放在肚子前）":"(ví dụ đặt trước bụng)",
+"📷 重拍":"📷 Chụp lại",
+"手或腳被擋住、只看得到一隻時，把左右兩個點疊在一起（拖過去會自動吸住）。":"Nếu tay hoặc chân bị che và chỉ thấy một bên, hãy đặt hai chấm trái phải chồng lên nhau (kéo lại gần sẽ tự dính).",
+"尾巴":"Đuôi",
+"左邊的腳":"Chân bên trái",
+"右邊的腳":"Chân bên phải",
+"每隻腳兩個點：上面是肩膀或骨盆，下面是腳掌。":"Mỗi chân có hai chấm: chấm trên là vai hoặc hông, chấm dưới là bàn chân.",
+"兩隻腳重疊、只看得到一隻時，把兩隻腳的點疊在一起（拖過去會自動吸住），走路時會自動分開成兩隻腳。":"Nếu hai chân chồng lên nhau và chỉ thấy một chân, hãy đặt chấm của hai chân chồng lên nhau (kéo lại gần sẽ tự dính). Khi đi, chúng sẽ tự tách thành hai chân.",
 "尾巴尖":"Chóp đuôi",
 "前腳":"Chân trước",
 "後腳":"Chân sau",
@@ -54,7 +67,7 @@ I18N.add({"紙片人遊樂園":"Khu Vui Chơi Búp Bê Giấy",
 "重選照片":"Chọn ảnh khác",
 "照片只在你的裝置上處理，不會上傳。":"Ảnh chỉ được xử lý trên thiết bị của bạn, không tải lên mạng.",
 "把手機立好，退到全身都在框裡，再按快門（有倒數）":"Dựng điện thoại lên, lùi lại để cả người vào khung rồi bấm chụp (có đếm ngược)",
-"⏱ 10 秒":"⏱ 10 giây",
+"⏱ 3 秒":"⏱ 3 giây",
 "點一下開始":"Chạm để bắt đầu",
 "暫停":"Tạm dừng",
 "▶ 繼續":"▶ Tiếp tục",
@@ -1985,3 +1998,6 @@ I18N.add({"點點地鼠": "Chào chuột chũi", "地鼠從洞裡探出頭來，
 
 // 2026-12-17：內容分級用語調整
 I18N.add({"撞到炸彈了！": "Đụng phải bom rồi!", "被大魚追到了！": "Bị cá lớn đuổi kịp rồi!"});
+
+// 封閉測試版「給我們建議」
+I18N.add({"💬 給我們建議（封測限定）": "💬 Gửi góp ý cho chúng mình (chỉ bản thử nghiệm)", "寫建議之前，請大人回答：": "Trước khi viết góp ý, nhờ người lớn trả lời:"});

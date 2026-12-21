@@ -175,6 +175,121 @@ const Cutout = (() => {
   }
   const clampS = s => Math.max(0, Math.min(100, s));
 
+  // ---- 貓狗去背加強（2026-12-21）：模型看的圖很小，後面細細的腳常常不見、邊緣也粗 ----
+  // 一次分割的結果：所有動物類別的信心值取最大
+  function petMask(seg, c) {
+    const r = seg.segment(c), labels = seg.getLabels().map(s => s.toLowerCase());
+    try {
+      const idx = ANIMALS.map(a => labels.indexOf(a)).filter(i => i >= 0 && r.confidenceMasks && r.confidenceMasks[i]);
+      if (!idx.length) return null;
+      const f = r.confidenceMasks[idx[0]], mw = f.width, mh = f.height, m = new Float32Array(mw * mh); let n = 0;
+      for (const i of idx) { const a = r.confidenceMasks[i].getAsFloat32Array(); for (let p = 0; p < a.length; p++) if (a[p] > m[p]) m[p] = a[p]; }
+      for (let p = 0; p < m.length; p++) if (m[p] > 0.5) n++;
+      return { m, mw, mh, n };
+    } finally { if (r.close) r.close(); else (r.confidenceMasks || []).forEach(k => k.close && k.close()); }
+  }
+  const sampler = ({ m, mw, mh }, W, H) => (x, y) => {   // 遮罩的大小不一定等於照片：內插取值
+    const u = Math.max(0, Math.min(mw - 1, (x + 0.5) * mw / W - 0.5)), v = Math.max(0, Math.min(mh - 1, (y + 0.5) * mh / H - 0.5));
+    const x0 = u | 0, y0 = v | 0, x1 = Math.min(mw - 1, x0 + 1), y1 = Math.min(mh - 1, y0 + 1), a = u - x0, b = v - y0;
+    return (m[y0 * mw + x0] * (1 - a) + m[y0 * mw + x1] * a) * (1 - b) + (m[y1 * mw + x0] * (1 - a) + m[y1 * mw + x1] * a) * b;
+  };
+  // 放大再看一次：把貓狗那一塊裁下來重新分割，和第一次的結果混合；第二次找不到就照用第一次的
+  function petZoom(seg, c, first) {
+    const { m, mw, mh } = first, W = c.width, H = c.height; let x0 = mw, y0 = mh, x1 = -1, y1 = -1;
+    for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) if (m[y * mw + x] > 0.3) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) return first;
+    const bw = (x1 - x0 + 1) * W / mw, bh = (y1 - y0 + 1) * H / mh, pad = Math.max(bw, bh) * 0.12;
+    const cx = Math.max(0, Math.floor(x0 * W / mw - pad)), cy = Math.max(0, Math.floor(y0 * H / mh - pad));
+    const cw = Math.min(W, Math.ceil((x1 + 1) * W / mw + pad)) - cx, ch = Math.min(H, Math.ceil((y1 + 1) * H / mh + pad)) - cy;
+    if (cw * ch > W * H * 0.9 || cw < 16 || ch < 16) return first;   // 已經填滿畫面：放大沒有差別
+    const k = canvasOf(cw, ch); k.getContext('2d').drawImage(c, cx, cy, cw, ch, 0, 0, cw, ch);
+    const second = petMask(seg, k); if (!second) return first;
+    if (second.n / (second.mw * second.mh) * cw * ch < first.n / (mw * mh) * W * H * 0.6) return first;   // 反而看丟了
+    const a = sampler(first, W, H), b = sampler(second, cw, ch), out = new Float32Array(W * H); let n = 0;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const inside = x >= cx && x < cx + cw && y >= cy && y < cy + ch, v = inside ? a(x, y) * 0.3 + b(x - cx, y - cy) * 0.7 : a(x, y);
+      out[y * W + x] = v; if (v > 0.5) n++;
+    }
+    return { m: out, mw: W, mh: H, n };
+  }
+  // 背景單純嗎？估計每個位置的背景顏色（32px 一格，貓狗擋住的格子用旁邊的補），回傳每個像素和背景差多少；不單純就回傳 null
+  function petBg(st) {
+    const { W, H, rgba: d } = st, G = 32, gw = Math.ceil(W / G), gh = Math.ceil(H / G), at = sampler(st, W, H), col = new Array(gw * gh).fill(null);
+    let total = 0, flat = 0; const m = new Float32Array(W * H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) m[y * W + x] = at(x, y);
+    for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) {
+      const s = [0, 0, 0], q = [0, 0, 0]; let n = 0, busy = false;
+      for (let y = gy * G; y < Math.min(H, gy * G + G) && !busy; y += 2) for (let x = gx * G; x < Math.min(W, gx * G + G); x += 2) {
+        const p = y * W + x; if (m[p] > 0.03) { busy = true; break; }
+        n++; for (let c = 0; c < 3; c++) { const v = d[p * 4 + c]; s[c] += v; q[c] += v * v; }
+      }
+      if (busy || !n) continue;
+      total++; const sd = Math.max(...[0, 1, 2].map(c => Math.sqrt(Math.max(0, q[c] / n - (s[c] / n) ** 2))));
+      if (sd < 9) { flat++; col[gy * gw + gx] = s.map(v => v / n); }
+    }
+    if (total < gw * gh * 0.08 || flat < total * 0.75) return null;   // 背景太少，或花紋太多
+    // 只有幾格是這個顏色 → 不是背景，是漏掉的腳（純黑的貓狗，一整格都是黑的）
+    const known = col.filter(Boolean), rare = c => known.filter(k => Math.max(...[0, 1, 2].map(i => Math.abs(k[i] - c[i]))) < 40).length < known.length * 0.04;
+    const odd = col.map(c => c && rare(c)); for (let p = 0; p < col.length; p++) if (odd[p]) col[p] = null;
+    if (!col.some(Boolean)) return null;
+    for (let todo = true, i = 0; todo && i < gw + gh; i++) {          // 從旁邊往裡面補
+      todo = false; const next = col.slice();
+      for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) if (!col[gy * gw + gx]) {
+        const near = []; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const u = gx + a, v = gy + b; if (u >= 0 && v >= 0 && u < gw && v < gh && col[v * gw + u]) near.push(col[v * gw + u]); }
+        if (near.length) next[gy * gw + gx] = [0, 1, 2].map(c => near.reduce((t, e) => t + e[c], 0) / near.length); else todo = true;
+      }
+      for (let p = 0; p < col.length; p++) col[p] = next[p];
+    }
+    const diff = new Float32Array(W * H), shade = new Uint8Array(W * H), far = [];
+    for (let y = 0; y < H; y++) { const v = Math.max(0, Math.min(gh - 1, (y + 0.5) / G - 0.5)), y0 = v | 0, y1 = Math.min(gh - 1, y0 + 1), b = v - y0;
+      for (let x = 0; x < W; x++) { const u = Math.max(0, Math.min(gw - 1, (x + 0.5) / G - 0.5)), x0 = u | 0, x1 = Math.min(gw - 1, x0 + 1), a = u - x0, p = y * W + x; let e = 0, lo = 9, hi = 0;
+        const c00 = col[y0 * gw + x0], c10 = col[y0 * gw + x1], c01 = col[y1 * gw + x0], c11 = col[y1 * gw + x1];
+        for (let c = 0; c < 3; c++) { const g = (c00[c] * (1 - a) + c10[c] * a) * (1 - b) + (c01[c] * (1 - a) + c11[c] * a) * b, v = d[p * 4 + c]; e = Math.max(e, Math.abs(v - g)); lo = Math.min(lo, v / (g + 1)); hi = Math.max(hi, v / (g + 1)); }
+        diff[p] = e; if (lo > 0.7 && hi < 1 && hi - lo < 0.08) shade[p] = 1;   // 三個顏色一起變暗一點 = 影子
+        if (m[p] < 0.01 && (p % 7) === 0) far.push(e);
+      } }
+    far.sort((a, b) => a - b); const noise = far[Math.floor(far.length * 0.8)] || 0;
+    if (noise > 14) return null;
+    // 顏色統計：貓狗中間（很確定的部分）和背景各有哪些顏色，用來分辨「漏掉的腳」和「影子、地板線」
+    const bin = p => (d[p * 4] >> 4) << 8 | (d[p * 4 + 1] >> 4) << 4 | d[p * 4 + 2] >> 4, F = new Float32Array(4096), B = new Float32Array(4096); let nf = 0, nb = 0; const core = [];
+    for (let p = 0; p < W * H; p++) if (m[p] > 0.8) { F[bin(p)]++; nf++; if (p % 11 === 0) core.push(diff[p]); } else if (m[p] < 0.02) { B[bin(p)]++; nb++; }
+    if (nf < W * H * 0.005 || !nb) return null;
+    core.sort((a, b) => a - b); const tol = Math.max(12, noise * 2);
+    if (core[core.length >> 2] < tol * 1.6) return null;              // 毛色和背景太接近（白狗白牆）：顏色不可靠
+    const blur = A => { const o = new Float32Array(4096); for (let i = 0; i < 4096; i++) if (A[i]) { const r = i >> 8, g = i >> 4 & 15, b = i & 15; for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) { const R = r + x, Gg = g + y, Bb = b + z; if (R >= 0 && Gg >= 0 && Bb >= 0 && R < 16 && Gg < 16 && Bb < 16) o[R << 8 | Gg << 4 | Bb] += A[i] / (1 + Math.abs(x) + Math.abs(y) + Math.abs(z)); } } return o; };
+    const bf = blur(F), bb = blur(B), like = new Float32Array(4096); for (let i = 0; i < 4096; i++) like[i] = (bf[i] / nf + 1e-6) / (bb[i] / nb + 1e-6);   // >1 比較像貓狗
+    return { diff, shade, like, bin, tol };
+  }
+  // 用背景顏色修 AI 的結果：漏掉的腳補回來、沾到的背景修掉。不適合時完全不動
+  function petRefine(img, st, strength) {
+    if (st.color === undefined) { try { st.color = petBg(st); } catch (e) { console.warn('pet color refine skipped:', e); st.color = null; } }
+    if (!st.color) return img;
+    const { W, H } = st, d = img.data, { diff, shade, like, bin } = st.color, tol = st.color.tol * (0.7 + clampS(strength) / 150), N = W * H, box = bbox(img, 128); if (!box) return img;
+    const ai = new Uint8Array(N), fg = new Uint8Array(N); let area = 0; for (let p = 0; p < N; p++) if (d[p * 4 + 3] >= 128) { ai[p] = fg[p] = 1; area++; }
+    const nb4 = (p, f) => { const x = p % W; if (x > 0) f(p - 1); if (x < W - 1) f(p + 1); if (p >= W) f(p - W); if (p < N - W) f(p + W); };
+    // 1. 補：從 AI 找到的地方往外長，顏色要不像背景、像這隻貓狗
+    const pad = Math.max(box.w, box.h) * 0.06, bx0 = box.x - pad, bx1 = box.x + box.w + pad, by0 = box.y - pad, by1 = box.y + box.h + pad, add = [];
+    const ok = p => diff[p] > tol && !shade[p] && like[bin(p)] > 1.5, s = [];
+    for (let p = 0; p < N; p++) if (ai[p] && ok(p)) s.push(p);
+    while (s.length) nb4(s.pop(), q => { if (fg[q] || !ok(q)) return; const x = q % W, y = (q - x) / W; if (x < bx0 || x > bx1 || y < by0 || y > by1) return; fg[q] = 1; add.push(q); s.push(q); });
+    if (add.length > area * 0.3) { for (const p of add) fg[p] = 0; add.length = 0; }   // 多太多：可能連到旁邊的東西，不補
+    // 2. 修：從外面往裡面，把顏色和背景一樣的去掉。只修邊緣（最多 5%），身體中間的白毛不會被挖掉
+    const deep = Math.max(4, Math.round(Math.max(box.w, box.h) * 0.05)), isBg = p => diff[p] < tol || (diff[p] < tol * 4 && like[bin(p)] < 0.2);
+    let ring = []; const cut = []; for (let p = 0; p < N; p++) if (fg[p]) { let e = false; nb4(p, q => { if (!fg[q]) e = true; }); if (e && isBg(p)) ring.push(p); }
+    for (const p of ring) fg[p] = 0;
+    for (let i = 0; i < deep && ring.length; i++) { const next = []; for (const p of ring) { cut.push(p); nb4(p, q => { if (fg[q] && isBg(q)) { fg[q] = 0; next.push(q); } }); } ring = next; }
+    for (const p of ring) cut.push(p);
+    if (cut.length > area * 0.35) { for (const p of cut) fg[p] = 1; return img; }      // 修掉太多：顏色判斷不可靠，照用 AI 的
+    // 3. 邊緣柔和；裡面的小洞（眼睛反光）補滿
+    for (let p = 0; p < N; p++) {
+      if (!fg[p]) { d[p * 4 + 3] = 0; continue; }
+      let e = false; nb4(p, q => { if (!fg[q]) e = true; }); d[p * 4 + 3] = e ? Math.round(Math.max(0.5, Math.min(1, diff[p] / (tol * 3))) * 255) : 255;
+    }
+    const seen = new Uint8Array(N); for (let p0 = 0; p0 < N; p0++) { if (fg[p0] || seen[p0]) continue; const reg = [p0]; seen[p0] = 1; for (let i = 0; i < reg.length; i++) nb4(reg[i], q => { if (!fg[q] && !seen[q]) { seen[q] = 1; reg.push(q); } }); if (reg.length < N * 0.0003) for (const p of reg) d[p * 4 + 3] = 255; }
+    removeSpecks(img);
+    return img;
+  }
+
   // 插圖模式：從輪廓估計關節（用身體各部位的寬度變化）
   // central：手只找跟身體連在同一行的那段（小朋友畫的長頭髮常常垂到手的旁邊，不要把髮尾當成手）
   function guessJoints(img, central) {
@@ -379,7 +494,7 @@ const Cutout = (() => {
 
   // 回傳 { canvas（透明背景，裁到人物範圍）, lm（33 個身體點，裁切後的像素座標）或 J（插圖模式估計的關節）, warn（提醒文字陣列） }
   function build(strength) {
-    const st = last, img = st.bg ? drawCut(st, strength) : applyCut(st, strength), box = bbox(img, 128);
+    const st = last, img = st.bg ? drawCut(st, strength) : st.pet ? petRefine(applyCut(st, strength), st, strength) : applyCut(st, strength), box = bbox(img, 128);
     const who = st.pet ? '寵物' : '人';
     if (!box || box.w * box.h < st.W * st.H * 0.02) throw new Error(strength > 70 ? `去背太嚴格，${who}也被切掉了，請往「寬鬆」調。` : st.pet ? '照片裡找不到貓或狗。請拍側面全身、光線充足。' : '照片裡找不到人。請拍全身、人站在畫面中間、光線充足。');
     const pad = Math.round(Math.max(box.w, box.h) * 0.03);
@@ -436,15 +551,11 @@ const Cutout = (() => {
     await new Promise(r => setTimeout(r, 20));
     const img = await toImageData(src, 1280), W = img.width, H = img.height;
     const c = canvasOf(W, H); c.getContext('2d').putImageData(img, 0, 0);
-    const r = seg.segment(c), labels = seg.getLabels().map(s => s.toLowerCase());
-    const idx = ANIMALS.map(a => labels.indexOf(a)).filter(i => i >= 0 && r.confidenceMasks && r.confidenceMasks[i]);
-    let m = null, mw = 0, mh = 0, n = 0;
-    if (idx.length) {
-      const first = r.confidenceMasks[idx[0]]; mw = first.width; mh = first.height; m = new Float32Array(mw * mh);
-      for (const i of idx) { const a = r.confidenceMasks[i].getAsFloat32Array(); for (let p = 0; p < a.length; p++) if (a[p] > m[p]) m[p] = a[p]; }
-      for (let p = 0; p < m.length; p++) if (m[p] > 0.5) n++;
+    let r = petMask(seg, c);
+    if (r && r.n >= r.mw * r.mh * 0.003) {   // 找到了 → 放大再看一次（失敗就用第一次的）
+      try { r = petZoom(seg, c, r); } catch (e) { if (!forceCPU && gpuError(e)) throw e; console.warn('pet zoom skipped:', e); }
     }
-    if (r.close) r.close(); else (r.confidenceMasks || []).forEach(k => k.close && k.close());
+    const { m, mw, mh, n } = r || { m: null, mw: 0, mh: 0, n: 0 };
     if (!m || n < mw * mh * 0.01) {
       const bg = plainBg(img);
       if (!bg) throw new Error('照片裡找不到貓或狗。請拍側面全身、背景單純一點、光線充足。');
@@ -459,5 +570,5 @@ const Cutout = (() => {
   // 調整去背強度（不重新辨識，很快）
   function recut(strength) { if (!last) throw new Error('請重新選照片'); return last.draw ? buildDraw(strength) : build(strength); }
 
-  return { cut, recut, getPose, bbox, loadImage, cutDrawing, humanFromKeys };
+  return { cut, recut, getPose, bbox, loadImage, cutDrawing, humanFromKeys, _pet: { petMask, petZoom, petRefine, applyCut } };   // _pet：自動測試用（_test/petcut）
 })();
