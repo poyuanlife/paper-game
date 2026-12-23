@@ -2,13 +2,14 @@
 // 用法：node tools/build-app.js          只複製到 www/
 //       node tools/build-app.js --apk    複製＋cap sync＋建置除錯版 APK
 //       node tools/build-app.js --aab    複製＋cap sync＋建置上架用 AAB（需要簽章設定，見 android/keystore.properties）
-//       加 --beta：封閉測試版（打開 feedback.js 的「給我們建議」按鈕）。正式上架的 AAB 一定不要加
+//       加 --beta：封閉測試版（全部遊戲開放、沒有購買、有「給我們建議」按鈕；開關是 unlock.js 的 BETA_BUILD）。正式上架的 AAB 一定不要加
 // 環境變數 JAVA_HOME、ANDROID_HOME 沒設時，預設用 D:\Android\jdk21、D:\Android\sdk
 const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..'), OUT = path.join(ROOT, 'www');
 // 要放進 App 的檔案（其他像 _test、tools、node_modules 都不放）
 const INCLUDE = ['index.html', 'privacy.html', 'licenses.html', 'manifest.webmanifest', 'sw.js', 'css', 'js', 'fonts', 'icons', 'vendor', 'sounds'];
-const SKIP = /(^|[\\/])(README\.md|\.DS_Store|Thumbs\.db)$/i;
+// pose_landmarker_lite.task：鏡頭體感用（目前只在網頁版測試，App 版不開，不放進去省 5.8 MB）
+const SKIP = /(^|[\\/])(README\.md|\.DS_Store|Thumbs\.db|pose_landmarker_lite\.task)$/i;
 
 function copy(src, dst) {
   const st = fs.statSync(src);
@@ -28,14 +29,14 @@ for (const f of INCLUDE) {
   if (/https?:\/\/(?!www\.w3\.org)/.test(t.match(/Content-Security-Policy[^>]*/)[0])) { console.error('App 的安全設定裡還有外部網址'); process.exit(1); }
   fs.writeFileSync(f, t);
 }
-// 封閉測試版：打開「給我們建議」按鈕（只改 www/ 裡的複本，原始檔永遠是關的）
+// 封閉測試版：全部遊戲開放＋「給我們建議」按鈕（只改 www/ 裡的複本，原始檔永遠是關的）
 {
-  const f = path.join(OUT, 'js', 'feedback.js'); let s = fs.readFileSync(f, 'utf8');
-  if (!s.includes('const BETA = false;')) { console.error('feedback.js 裡找不到 const BETA = false;'); process.exit(1); }
+  const f = path.join(OUT, 'js', 'unlock.js'), s = fs.readFileSync(f, 'utf8');
+  if (!s.includes('const BETA_BUILD = false;')) { console.error('unlock.js 裡找不到 const BETA_BUILD = false;'); process.exit(1); }
   if (process.argv.includes('--beta')) {
-    if (/const FORM = '';/.test(s)) { console.error('封測版需要先在 feedback.js 填好遊戲建議表單網址（FORM）'); process.exit(1); }
-    fs.writeFileSync(f, s.replace('const BETA = false;', 'const BETA = true;'));
-    console.log('★ 封閉測試版：有「給我們建議」按鈕（正式上架前要用不加 --beta 的版本）');
+    if (/const FORM = '';/.test(fs.readFileSync(path.join(OUT, 'js', 'feedback.js'), 'utf8'))) { console.error('封測版需要先在 feedback.js 填好遊戲建議表單網址（FORM）'); process.exit(1); }
+    fs.writeFileSync(f, s.replace('const BETA_BUILD = false;', 'const BETA_BUILD = true;'));
+    console.log('★ 封閉測試版：全部遊戲開放、有「給我們建議」按鈕（正式上架前要用不加 --beta 的版本）');
   }
 }
 console.log(`www/：${count} 個檔案，${(bytes / 1048576).toFixed(1)} MB`);

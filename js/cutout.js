@@ -570,5 +570,6 @@ const Cutout = (() => {
   // 調整去背強度（不重新辨識，很快）
   function recut(strength) { if (!last) throw new Error('請重新選照片'); return last.draw ? buildDraw(strength) : build(strength); }
 
-  return { cut, recut, getPose, bbox, loadImage, cutDrawing, humanFromKeys, _pet: { petMask, petZoom, petRefine, applyCut } };   // _pet：自動測試用（_test/petcut）
+  return { cut, recut, getPose, vision: getVision, delegates,   // vision／delegates：鏡頭體感（motion.js）共用
+    bbox, loadImage, cutDrawing, humanFromKeys, _pet: { petMask, petZoom, petRefine, applyCut } };   // _pet：自動測試用（_test/petcut）
 })();

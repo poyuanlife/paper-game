@@ -207,6 +207,7 @@ const App = {
     if (state === 'home') FX.clear();
     if ((state === 'result' || state === 'pause') && typeof Feedback !== 'undefined') Feedback.refresh();   // 好玩嗎？難度？
     if (typeof Beta !== 'undefined') Beta.refresh(state);   // 封測版：給我們建議
+    if (typeof Motion !== 'undefined') Motion.sync(state, g);   // 鏡頭體感：只在這款的準備／遊玩／暫停畫面開相機
   },
   startGame(g) {
     if (typeof Unlock !== 'undefined' && Unlock.locked(g)) { Unlock.open(); return; }   // App 版：還沒解鎖的遊戲
@@ -232,7 +233,7 @@ const App = {
     if (this.state === 'ready') {
       // 寶寶遊戲直接開始；其他遊戲先倒數 3 秒，讓玩家看清楚畫面、準備好手指
       const g = this.game; this.go('play'); Stats.begin(this.sid);
-      if (!g.kid && !g.noCountdown) { this.cd = 3; Sfx.play('tick'); } else if (g.tapOnStart) g.tap(x, y);
+      if (!g.kid && !g.noCountdown) { this.cd = g.cdTime || 3; Sfx.play('tick'); } else if (g.tapOnStart) g.tap(x, y);
       return;
     }
     if (this.state === 'play' && this.cd > 0) return;
@@ -284,13 +285,13 @@ function renderGameList() {
     u.onclick = () => { Sfx.play('click'); Unlock.open(); };
     box.appendChild(u);
   }
-  let list = GAMES.filter(g => tab === 'all' || (tab === 'tilt' ? g.tilt : tab === 'music' ? g.music : (tab === 'kid') === !!g.kid));
+  let list = GAMES.filter(g => tab === 'all' || (tab === 'tilt' ? g.tilt : tab === 'music' ? g.music : tab === 'cam' ? g.motion : (tab === 'kid') === !!g.kid));
   if (lockOn) list = list.filter(g => !Unlock.locked(g)).concat(list.filter(g => Unlock.locked(g)));
   list.forEach((g, i) => {
     const locked = lockOn && Unlock.locked(g);
     const b = document.createElement('button'); b.className = 'gcard' + (locked ? ' locked' : ''); b.style.setProperty('--c', g.color); b.style.setProperty('--r', (i % 2 ? 1.2 : -1.2) + 'deg');
     const best = Store.best(g.id);
-    b.innerHTML = (g.tilt ? `<span class="gKid gTilt">📱 手機體感</span>` : g.kid ? `<span class="gKid">寶寶也會玩</span>` : "") + `<span class="gIcon">${g.icon}</span><span class="gName">${g.name}</span><span class="gDesc">${g.desc}</span><span class="gBest">${locked ? '🔒 解鎖後可以玩' : best ? '最高分 ' + best : '還沒玩過'}</span>`;
+    b.innerHTML = (g.motion ? `<span class="gKid gTilt">📷 鏡頭體感</span>` : g.tilt ? `<span class="gKid gTilt">📱 手機體感</span>` : g.kid ? `<span class="gKid">寶寶也會玩</span>` : "") + `<span class="gIcon">${g.icon}</span><span class="gName">${g.name}</span><span class="gDesc">${g.desc}</span><span class="gBest">${locked ? '🔒 解鎖後可以玩' : best ? '最高分 ' + best : '還沒玩過'}</span>`;
     b.onclick = () => { Sfx.play('click'); App.startGame(g); };
     box.appendChild(b);
   });
@@ -332,6 +333,7 @@ function frame(now) {
 }
 function step(dt) {
   const st = App.state, g = App.game;
+  if (typeof Motion !== 'undefined') Motion.tick(dt);   // 鏡頭體感：準備畫面舉起雙手就開始
   const counting = st === 'play' && App.cd > 0;
   if (counting) {
     const before = Math.ceil(App.cd); App.cd -= dt;

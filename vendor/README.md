@@ -4,6 +4,7 @@
 |---|---|---|
 | `mediapipe/` | `@mediapipe/tasks-vision` 1.1.1（npm） | Apache License 2.0 |
 | `models/pose_landmarker_full.task` | MediaPipe Pose Landmarker（full, float16, 版本 1） | Apache License 2.0 |
+| `models/pose_landmarker_lite.task` | MediaPipe Pose Landmarker（lite, float16, 版本 1；鏡頭體感用，目前只放網頁版） | Apache License 2.0 |
 | `models/deeplab_v3.tflite` | MediaPipe Image Segmenter DeepLab v3（float32, 版本 1） | Apache License 2.0 |
 | `../fonts/NotoSans*.woff2` | Noto Sans TC／JP（只保留用到的字，`tools/build-fonts.py` 產生） | SIL Open Font License 1.1（`../fonts/OFL.txt`） |
 

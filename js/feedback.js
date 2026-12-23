@@ -96,15 +96,13 @@ const Feedback = (() => {
 })();
 
 // 封閉測試版限定：「給我們建議」→ 家長關卡 → 用手機瀏覽器打開 Google 表單（遊戲名稱自動帶入）
-// - 只有用 `npm run app:beta` 打包的 App 才開（tools/build-app.js --beta 把下面的 BETA 改成 true）；正式版、網頁版都不顯示
+// - 只有用 `npm run app:beta` 打包的 App 才開（開關在 unlock.js 的 BETA_BUILD）；正式版、網頁版都不顯示
 // - App 本身不送任何資料，是測試者自己在瀏覽器填表單
 // - 結算畫面每天出現一次；首頁一直有入口。本機測試加 ?beta=1
 const Beta = (() => {
-  const BETA = false;
   const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSePpyoQJFG_DX8UDhfj-DI8qYTm6YAn4QW7G4KmtBx7C7EfTQ/viewform?usp=pp_url&entry.475050928=';   // 遊戲建議表單的「預先填入」網址，結尾是 entry.數字=（後面接遊戲名稱）
   const KEY = 'paper-beta-day', $ = id => document.getElementById(id);
-  const local = /[?&]beta=1\b/.test(location.search) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  const on = BETA ? !!FORM : local;
+  const on = BETA_BUILD ? !!FORM : BETA_ON;
   const form = FORM || 'about:blank#';   // 本機測試還沒填網址時用
   const today = () => new Date().toISOString().slice(0, 10);
   const shownToday = () => { try { return localStorage.getItem(KEY) === today(); } catch (e) { return false; } };

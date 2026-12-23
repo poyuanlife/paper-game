@@ -260,3 +260,9 @@ button.fbBtn:disabled:not(.on) { opacity: 0.4; cursor: default; }
   .btnCol { flex-direction: row; gap: 10px; } .btnCol .big { flex: 1; min-height: 46px; padding: 6px 10px; font-size: 16px; }
   #bLang .lgName { display: none; } #bLang { width: 48px; padding: 0; }   /* 語言名稱很長時會蓋到標題 */
 }
+
+/* 鏡頭體感：相機開著時左下角一定看得到小畫面＋「相機使用中」（隱私：讓家長知道相機正在用） */
+#motionCam { position: fixed; left: 10px; bottom: 10px; width: 128px; z-index: 9000; border: 3px solid #fffaf0; border-radius: 12px; overflow: hidden; box-shadow: 0 3px 10px rgba(60,40,20,0.35); pointer-events: none; background: #222; }
+#motionCam[hidden] { display: none; }
+#motionCam video { display: block; width: 100%; transform: scaleX(-1); }
+#motionCam .mcLabel { position: absolute; left: 4px; top: 4px; padding: 1px 6px; border-radius: 8px; background: rgba(224,87,60,0.92); color: #fff; font: 800 12px "Noto Sans TC", system-ui, sans-serif; }

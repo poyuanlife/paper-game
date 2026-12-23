@@ -2,7 +2,12 @@
 // 解鎖：
 // 1. App 版：免費 12 款，其他遊戲一次買斷解鎖（Google Play 付款；購買前要過家長關卡）
 // 2. 網頁版：可以設定整個網站要輸入密碼才能進（2026-12-21 起開啟，見 WebGate）（網頁版不公開，給自己和親友測試用；本機 localhost 不用密碼）
-// 測試：本機網址加 ?iap=test 會像 App 一樣上鎖，付款用假的（不會真的扣款）
+// 3. 封閉測試版（npm run app:beta）：全部遊戲開放，不出現任何購買畫面
+// 測試：本機網址加 ?iap=test 會像 App 一樣上鎖，付款用假的（不會真的扣款）；再加 &beta=1 就像封測版（全部開放）
+
+// 封閉測試版的開關：這裡永遠是 false，tools/build-app.js --beta 打包時才改成 true（feedback.js 的「給我們建議」也看這個）
+const BETA_BUILD = false;
+const BETA_ON = BETA_BUILD || (/[?&]beta=1\b/.test(location.search) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !NATIVE);
 
 // ---- 網頁版密碼 ----
 // 只存密碼算出來的雜湊值（PBKDF2-SHA256），程式碼裡沒有明碼。換密碼：
@@ -47,7 +52,7 @@ const Unlock = (() => {
   const KEY = 'paper-owned';
   const test = !NATIVE && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && (/[?&]iap=test\b/.test(location.search) || sessionStorage.getItem('paper-iap') === 'test');
   if (test) sessionStorage.setItem('paper-iap', 'test');
-  const active = NATIVE || test;
+  const active = (NATIVE || test) && !BETA_ON;   // 封測版不上鎖、不碰 Google Play 付款
   // 測試用的假付款：buy() 等 0.3 秒就成功
   const fake = {
     product: async () => ({ price: 'NT$170' }),
